@@ -1,3 +1,4 @@
+import {roomKit} from './room-kit.js';
 import * as THREE from 'three';
 import { createWireframeMaterial } from '../utils.js';
 import { assignFlavor, INTERIOR_BASE_SIZE, applyInteriorScale, createInteriorBounds, compressInteriorToBounds, markStructural } from './shared.js';
@@ -6,7 +7,7 @@ export const createCumbysInterior = (scene) => {
     const interiorGroup = new THREE.Group();
     interiorGroup.name = "Grumby's Interior";
     
-    // Store dimensions (scaled down from 100x100 to 75x75 in world space)
+    // Store dimensions
     const storeWidth = INTERIOR_BASE_SIZE;
     const storeDepth = INTERIOR_BASE_SIZE;
     const wallHeight = 10;
@@ -71,184 +72,113 @@ export const createCumbysInterior = (scene) => {
     interiorGroup.add(ceiling);
     markStructural(ceiling);
     
-    // Store counter at the back
-    const counterGeometry = new THREE.BoxGeometry(8, 1.2, 2);
-    const counterMaterial = warmGlow(0xFF4444); // Grumby's red with warm glow
-    const counter = new THREE.Mesh(counterGeometry, counterMaterial);
-    counter.position.set(0, 0.6, -6);
-    interiorGroup.add(counter);
-    
-    // Cash register on counter
-    const registerGeometry = new THREE.BoxGeometry(0.8, 0.6, 0.5);
-    const registerMaterial = warmGlow(0x000000);
-    const register = new THREE.Mesh(registerGeometry, registerMaterial);
-    register.position.set(2, 1.2, -6);
-    interiorGroup.add(register);
-    
-    // Store shelves - create aisles
-    const shelfGeometry = new THREE.BoxGeometry(1.5, 2, 0.3);
-    const shelfMaterial = warmGlow(0x8B4513);
-    
-    // Create multiple aisles - 5 aisles total
-    const aislePositions = [-10, -5, 0, 5, 10]; // Spread across the store width
-    const shelfZPositions = []; // Will store all shelf positions for product placement
-    
-    // Define checkout counter positions to avoid overlap
-    const checkoutCounterZ = -6;
-    const checkoutCounterWidth = 8; // Counter width
-    const checkoutCounterDepth = 2; // Counter depth
-    const checkoutCounterXPositions = [-8, 0, 8]; // Three counters at these x positions
-    
-    // Helper function to check if a shelf overlaps with checkout counters
-    const shelfOverlapsCheckout = (shelfX, shelfZ) => {
-        const shelfWidth = 1.5;
-        const shelfDepth = 0.3;
-        const shelfXMin = shelfX - shelfWidth / 2;
-        const shelfXMax = shelfX + shelfWidth / 2;
-        const shelfZMin = shelfZ - shelfDepth / 2;
-        const shelfZMax = shelfZ + shelfDepth / 2;
-        
-        // Check if shelf z overlaps with checkout counter z range
-        const counterZMin = checkoutCounterZ - checkoutCounterDepth / 2;
-        const counterZMax = checkoutCounterZ + checkoutCounterDepth / 2;
-        const zOverlaps = shelfZMax >= counterZMin && shelfZMin <= counterZMax;
-        
-        if (!zOverlaps) return false;
-        
-        // Check if shelf x overlaps with any checkout counter
-        for (const counterX of checkoutCounterXPositions) {
-            const counterXMin = counterX - checkoutCounterWidth / 2;
-            const counterXMax = counterX + checkoutCounterWidth / 2;
-            if (shelfXMax >= counterXMin && shelfXMin <= counterXMax) {
-                return true;
+    const k=roomKit(interiorGroup,0xff525b,0x87dcff);
+    const {block,box,drum,line,item,cream,accent,trim,mint}=k;
+    const productColors = [0xff485c,0x86ed66,0x659aff,0xffdf52,0xff68bc,0xff963b,0xb681ff,0x65ffef];
+
+    // Twin red pinstripes on the linoleum keep the path through the stacks clear.
+    for(const side of [-1,1]){
+        for(const dx of [2.75,2.92])line(side*dx,.018,23,side*dx,.018,-3,accent);
+        for(let z=-3;z<=22;z+=2)box(side*3.28,.018,z,.39,.025,.39,cream,.15,Math.PI/4);
+    }
+    // Keep a sightline to the checkouts and a cross aisle between each pair of bays.
+    for(const [lane,x] of [-14,-6,6,14].entries()){
+        for(const z of [-15,1,11]){
+            block(x,z,2.2,6);
+            box(x,1.21,z,.13,2.42,6,cream);
+            for(let level=0;level<4;level++){
+                const y=.19+level*.69;
+                box(x,y,z,2.2,.09,6,level===3?accent:cream,.14);
+                if(level===3)break;
+                for(const side of [-1,1])for(let j=0;j<10;j++){
+                    const px=x+side*.67,pz=z-2.7+j*.6;
+                    const color=productColors[(lane*2+level+Math.floor(j/3)+z+16)%8];
+                    if((lane+level+j+z)%17===0)continue;
+                    if(level===1)drum(px,y+.32,pz,.24,.54,color,.35,0,6);
+                    else box(px,y+.31,pz,.66,.52,.49,color,.26);
+                    line(x+side*1.11,y,pz-.17,x+side*1.11,y,pz+.17,cream);
+                }
             }
-        }
-        return false;
-    };
-    
-    // Create shelves for each aisle
-    aislePositions.forEach((xPos) => {
-        // Each aisle has shelves running along the depth
-        for (let i = 0; i < 6; i++) {
-            const zPos = -storeDepth/2 + 8 + i * 4; // Space shelves along depth
-            // Skip shelf if it overlaps with checkout counters
-            if (shelfOverlapsCheckout(xPos, zPos)) {
-                continue;
-            }
-            const shelf = new THREE.Mesh(shelfGeometry, shelfMaterial);
-            shelf.position.set(xPos, 1, zPos);
-            shelf.userData.isShelf = true;
-            assignFlavor(shelf, 'GRUMBY_SHELF');
+            const shelf=new THREE.Mesh(new THREE.BoxGeometry(2.25,.14,6.08),warmGlow(0xffda88));
+            shelf.position.set(x,2.36,z);
+            shelf.userData.isShelf=true;
+            assignFlavor(shelf,'GRUMBY_SHELF');
             interiorGroup.add(shelf);
-            shelfZPositions.push({ x: xPos, z: zPos });
+            const endZ=z+(z<0?-3.55:3.55);
+            const end=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.65,1.04),warmGlow(0xffd700));
+            end.position.set(x,.825,endZ);
+            assignFlavor(end,'SUPERMARKET_ENDCAP');
+            interiorGroup.add(end);
+            for(let i=-1;i<=1;i++)for(let j=0;j<2;j++)
+                box(x+i*.6,1.91+j*.5,endZ,.53,.49,.62,productColors[lane+j],.29);
         }
-    });
-    
-    // Add double-sided shelves (shelves on both sides of each aisle)
-    aislePositions.forEach((xPos, aisleIndex) => {
-        if (aisleIndex < aislePositions.length - 1) {
-            const aisleCenter = (xPos + aislePositions[aisleIndex + 1]) / 2;
-            // Left side of aisle
-            for (let i = 0; i < 6; i++) {
-                const zPos = -storeDepth/2 + 8 + i * 4;
-                // Skip shelf if it overlaps with checkout counters
-                if (shelfOverlapsCheckout(aisleCenter - 1.5, zPos)) {
-                    continue;
-                }
-                const shelf = new THREE.Mesh(shelfGeometry, shelfMaterial);
-                shelf.position.set(aisleCenter - 1.5, 1, zPos);
-                shelf.userData.isShelf = true;
-                assignFlavor(shelf, 'GRUMBY_SHELF');
-                interiorGroup.add(shelf);
-                shelfZPositions.push({ x: aisleCenter - 1.5, z: zPos });
-            }
-            // Right side of aisle
-            for (let i = 0; i < 6; i++) {
-                const zPos = -storeDepth/2 + 8 + i * 4;
-                // Skip shelf if it overlaps with checkout counters
-                if (shelfOverlapsCheckout(aisleCenter + 1.5, zPos)) {
-                    continue;
-                }
-                const shelf = new THREE.Mesh(shelfGeometry, shelfMaterial);
-                shelf.position.set(aisleCenter + 1.5, 1, zPos);
-                shelf.userData.isShelf = true;
-                assignFlavor(shelf, 'GRUMBY_SHELF');
-                interiorGroup.add(shelf);
-                shelfZPositions.push({ x: aisleCenter + 1.5, z: zPos });
-            }
+        // Hanging aisle numbers drawn in the same tubes as the checkout lights.
+        for(const dx of [-.7,.7])line(x+dx,5.2,12,x+dx,12.9,12);
+        box(x,4.4,12,2,1.64,.2,accent,.32);
+        const segments=['ab','cadfe','cabef','abfg'];
+        const strokes={a:[.39,.31,.09,.56],b:[.39,-.31,.09,.56],c:[0,.62,.84,.09],
+            d:[-.39,-.31,.09,.56],e:[0,-.62,.84,.09],f:[0,0,.84,.09],g:[-.39,.31,.09,.56]};
+        for(const id of segments[lane]){
+            const [dx,dy,w,h]=strokes[id];
+            box(x+dx,4.4+dy,12.13,w,h,.06,cream,.92);
         }
-    });
-    
-    // Product items on shelves (simple boxes) - more variety
-    const productGeometry = new THREE.BoxGeometry(0.3, 0.3, 0.3);
-    const productColors = [0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0xFF00FF, 0xFF8800, 0x8800FF, 0x00FFFF];
-    
-    // Add products to all shelves
-    shelfZPositions.forEach(({ x, z }) => {
-        // Add more products per shelf (6-8 items)
-        const productCount = 6 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < productCount; i++) {
-            const product = new THREE.Mesh(
-                productGeometry,
-                warmGlow(productColors[Math.floor(Math.random() * productColors.length)])
-            );
-            product.position.set(
-                x + (Math.random() - 0.5) * 1.2,
-                1.3 + Math.random() * 0.4, // Vary height on shelf
-                z + (Math.random() - 0.5) * 1.2
-            );
-            product.scale.set(
-                0.8 + Math.random() * 0.4,
-                0.8 + Math.random() * 0.4,
-                0.8 + Math.random() * 0.4
-            );
-            interiorGroup.add(product);
-        }
-    });
-    
-    // Add some larger product displays (cereal boxes, etc.)
-    const largeProductGeometry = new THREE.BoxGeometry(0.5, 0.6, 0.2);
-    const largeProductPositions = [
-        { x: -10, z: -storeDepth/2 + 10 },
-        { x: -5, z: -storeDepth/2 + 12 },
-        { x: 0, z: -storeDepth/2 + 14 },
-        { x: 5, z: -storeDepth/2 + 10 },
-        { x: 10, z: -storeDepth/2 + 12 }
-    ];
-    largeProductPositions.forEach(({ x, z }) => {
-        for (let i = 0; i < 3; i++) {
-            const largeProduct = new THREE.Mesh(
-                largeProductGeometry,
-                warmGlow(productColors[Math.floor(Math.random() * productColors.length)])
-            );
-            largeProduct.position.set(x, 1.5, z + i * 0.3);
-            interiorGroup.add(largeProduct);
-        }
-    });
-    
-    // Add snack displays
-    const snackGeometry = new THREE.BoxGeometry(0.2, 0.2, 0.2);
-    const snackPositions = [
-        { x: -7.5, z: -storeDepth/2 + 6 },
-        { x: -2.5, z: -storeDepth/2 + 8 },
-        { x: 2.5, z: -storeDepth/2 + 6 },
-        { x: 7.5, z: -storeDepth/2 + 8 }
-    ];
-    snackPositions.forEach(({ x, z }) => {
-        for (let i = 0; i < 8; i++) {
-            const snack = new THREE.Mesh(
-                snackGeometry,
-                warmGlow(productColors[Math.floor(Math.random() * productColors.length)])
-            );
-            snack.position.set(
-                x + (Math.random() - 0.5) * 1.5,
-                1.2 + Math.random() * 0.3,
-                z + (Math.random() - 0.5) * 1.5
-            );
-            interiorGroup.add(snack);
-        }
-    });
-    
+    }
+    for(const x of [-18,-10,0,10,18])for(const z of [-16,-5,6,17]){
+        box(x,8.82,z,1,.24,7,trim);
+        for(const dx of [-.29,.29])box(x+dx,8.67,z,.19,.08,6.8,cream,.83);
+    }
+    for(const x of [-9,0,9]){
+        const counter=new THREE.Mesh(new THREE.BoxGeometry(6,1.2,2),warmGlow(0xff4444));
+        counter.position.set(x,.6,-6);
+        assignFlavor(counter,'SUPERMARKET_CHECKOUT');
+        interiorGroup.add(counter);
+        box(x,.57,-6,5.89,1.12,1.91,accent,.34);
+        box(x,1.22,-6,6.1,.13,2.12,cream);
+        k.screen(x+1.7,1.92,-6,1.76);
+        box(x+1.7,1.44,-6,1.9,.32,.83,trim);
+        box(x-.72,1.31,-6,2.6,.04,1.42,trim);
+        for(let i=0;i<6;i++)box(x-2.67,1.46+i*.32,-6,.45,.3,.72,productColors[i],.24);
+        box(x-2.76,2.42,-6.8,.07,2.36,.07,cream);
+        box(x-2.76,3.7,-6.8,.58,.37,.58,x===-9?mint:accent,.86);
+    }
+    // Leah's field recorder and the tape log behind the open lane.
+    item('GRUMBY_TAPE',-9.6,1.48,-6,1.24,.3,.81);
+    for(const x of [-9.87,-9.33])drum(x,1.66,-6,.18,.05,cream);
+    k.table(-18,-8,4,2);
+    item('GRUMBY_LOG',-18,1.18,-8,1.4,.1,1);
+    for(let i=0;i<4;i++)box(-19.43,1.22+i*.2,-8,.78,.18,.58,trim,.3,i*.08);
+
+    // Two colored slush barrels with rotating paddles and a shared drip tray.
+    k.solid(18,6.5,4.5,1.34,2.6,trim);
+    for(const [i,color] of [0xff485c,0x56cbff].entries()){
+        const x=17+2*i;
+        box(x,2.67,6.17,1.86,2.62,1.8,color,.29);
+        drum(x,3.03,7.15,.84,.21,color,.52,Math.PI/2,16);
+        k.dial(x,3.03,7.31,.69,color,i?1.3:-1.7);
+        box(x,2,7.34,.29,.5,.57,cream);
+        drum(x,1.64,7.5,.22,.57,color,.48);
+        box(x,4.07,6.17,1.96,.19,1.96,cream);
+    }
+    item('GRUMBY_SLUSH',18,1.04,7.86,1.55,.41,.14);
+    k.solid(18,-8,4,3.3,3,trim);
+    box(18,1.62,-6.46,3.38,1.31,.16,cream);
+    item('GRUMBY_ICE',18,1.6,-6.32,1.8,.36,.17);
+    for(let i=0;i<7;i++)box(16.8+.4*i,2.84,-6.42,.18,.49,.11,trim,.32);
+
+    // Newsstand, stacked delivery cartons and a local show flyer.
+    for(const x of [-18,-11,-6]){
+        const pallet=new THREE.Mesh(new THREE.BoxGeometry(2,.32,2),warmGlow(0xffcf85));
+        pallet.position.set(x,.16,19);
+        assignFlavor(pallet,'SUPERMARKET_FLOOR_DISPLAY');
+        interiorGroup.add(pallet);
+        block(x,19,2,2);
+        for(let j=0;j<3;j++)for(const dx of [-.45,.45])
+            box(x+dx,.65+j*.65,19,.88,.64,1.67,productColors[j+2],.21);
+    }
+    item('GRUMBY_FLYER',-11,1.39,19.9,.96,1.18,.08);
+    for(const x of [-1.3,1.3])box(x,1.7,24.6,.15,3.4,.15,mint,.56);
+    box(0,3.47,24.6,2.75,.16,.15,mint,.56);
+
     // Refrigerated sections along side walls - more fridges
     const fridgeGeometry = new THREE.BoxGeometry(3, 2.5, 1.5);
     const fridgeMaterial = warmGlow(0xFFFFFF);
@@ -284,6 +214,9 @@ export const createCumbysInterior = (scene) => {
     
     // Right side cooler - rotated 90 degrees and moved down the wall
     const rightCooler = new THREE.Mesh(coolerGeometry, coolerMaterial);
+    block(24,10,1,4);
+    block(-24,10,1,4);
+    block(-24,17,.5,3);
     rightCooler.rotation.y = Math.PI / 2; // Rotate 90 degrees
     rightCooler.position.set(storeWidth/2 - 0.5, 1, 10);
     assignFlavor(rightCooler, 'GRUMBY_ICE_CREAM');
@@ -433,9 +366,7 @@ export const createCumbysInterior = (scene) => {
     
     // Calculate coffee corner boundaries
     const coffeeCornerXStart = coffeeCornerX - coffeeMachineWidth / 2; // Left edge of coffee corner
-    const coffeeCornerXEnd = coffeeCornerX + coffeeMachineWidth / 2; // Right edge (at wall)
     const coffeeCornerZStart = coffeeCornerZ - coffeeMachineDepth / 2; // Back edge of coffee corner
-    const coffeeCornerZEnd = coffeeCornerZ + coffeeMachineDepth / 2; // Front edge (at wall)
     
     // Coffee machine
     const coffeeMachineGeometry = new THREE.BoxGeometry(coffeeMachineWidth, 1.5, coffeeMachineDepth);
@@ -446,7 +377,7 @@ export const createCumbysInterior = (scene) => {
     interiorGroup.add(coffeeMachine);
     
     // Coffee pot on top of coffee machine
-    const coffeeMachineTopY = 0.5 + 1.5 / 2; // Top of coffee machine (y position + half height)
+    const coffeeMachineTopY = coffeeMachine.position.y + 1.5 / 2; // Top of coffee machine (y position + half height)
     const coffeePotGroup = new THREE.Group();
     
     // Coffee pot body (main cylinder)
@@ -511,21 +442,26 @@ export const createCumbysInterior = (scene) => {
     interiorGroup.add(coffeePotGroup);
     
     // Coffee corner sign/display - bigger, on the wall, higher up
-    const coffeeSignGeometry = new THREE.BoxGeometry(4, 2.5, 2.5); // Bigger sign
+    const coffeeSignGeometry = new THREE.BoxGeometry(4, 2.5, .24); // Bigger sign
     const coffeeSignMaterial = warmGlow(0xFFD700);
     const coffeeSign = new THREE.Mesh(coffeeSignGeometry, coffeeSignMaterial);
     coffeeSign.rotation.y = Math.PI / 2; // Rotate to face inward from the wall
-    // When rotated, depth (0.4) becomes width along x-axis, so sign extends 0.2 units from center
-    // Position flush against right wall: storeWidth/2 - 0.2 (half of depth)
-    coffeeSign.position.set(storeWidth/2 - 0.2, 5, storeDepth/2 - 20); // Flush against right wall
+    coffeeSign.position.set(23.98, 5, 20); // Flush against right wall
     interiorGroup.add(coffeeSign);
     
+    // Neon coffee cup in profile, visible above the candy displays.
+    for(const [y,z,w,h] of [[4.4,20,1.65,.1],[5.53,20,1.65,.1],[4.96,19.2,.1,1.2],[4.96,20.8,.1,1.2],[4.15,20,2.46,.08]])
+        box(23.78,y,z,.09,h,w,cream,.74);
+    for(let i=0;i<12;i++){
+        const a=i*Math.PI/12,b=a+Math.PI/12;
+        line(23.78,4.98+.38*Math.cos(a),20.8+.54*Math.sin(a),23.78,4.98+.38*Math.cos(b),20.8+.54*Math.sin(b),cream);
+    }
     // Interactive marker under the coffee sign
     const coffeeSignAreaMarker = new THREE.Mesh(
         new THREE.BoxGeometry(0.1, 0.1, 0.1), // Very small, invisible
         warmGlow(0x000000, 0) // Completely transparent
     );
-    coffeeSignAreaMarker.position.set(storeWidth/2 - 2, 1, storeDepth/2 - 20); // Under the sign
+    coffeeSignAreaMarker.position.set(22.5, 1, 20); // Under the sign
     assignFlavor(coffeeSignAreaMarker, 'GRUMBY_COFFEE_CORNER');
     interiorGroup.add(coffeeSignAreaMarker);
     
@@ -607,9 +543,6 @@ export const createCumbysInterior = (scene) => {
         const palette = colorPalettes[i % colorPalettes.length];
         const numColors = palette.length; // 1, 2, or 3 colors
         
-        // Add drink bottles inside each fridge (visible through glass)
-        const drinkBottleGeometry = new THREE.BoxGeometry(0.2, 0.4, 0.2);
-        
         // Create multiple rows of bottles on shelves
         for (let shelf = 0; shelf < 5; shelf++) {
             const shelfY = 0.4 + shelf * 0.5;
@@ -618,11 +551,9 @@ export const createCumbysInterior = (scene) => {
             // Each shelf uses one of the colors from the palette, cycling through them
             const colorIndex = shelf % numColors;
             const shelfColor = palette[colorIndex];
-            const baseOpacity = 0.7 + (shelf * 0.05); // Slightly different opacity per shelf
+
             
             // Calculate proper x positioning within fridge width (centered)
-            const fridgeMargin = 0.2; // Margin from fridge edges
-            const availableWidth = drinkFridgeWidth - (fridgeMargin * 2);
             const bottleWidth = 0.2; // Width of each bottle
             const spacingBetweenBottles = 0.15; // Fixed spacing between bottles
             
@@ -643,20 +574,8 @@ export const createCumbysInterior = (scene) => {
                 // Start from left edge of group, then add spacing and bottle width to get each bottle's center
                 const bottleX = xPos + bottlesGroupLeftEdge + (j * (bottleWidth + spacingBetweenBottles)) + (bottleWidth / 2);
                 
-                // Vary opacity slightly for visual interest (like regular vs sugar-free)
-                const bottleOpacity = baseOpacity + (Math.random() - 0.5) * 0.15;
-                const clampedOpacity = Math.max(0.5, Math.min(0.95, bottleOpacity));
-                
-                const bottle = new THREE.Mesh(
-                    drinkBottleGeometry,
-                    warmGlow(shelfColor, clampedOpacity)
-                );
-                bottle.position.set(
-                    bottleX + (Math.random() - 0.5) * 0.05, // Small random offset
-                    shelfY + (Math.random() - 0.5) * 0.1,
-                    backWallZ + 0.4 + Math.random() * 0.2
-                );
-                interiorGroup.add(bottle);
+                box(bottleX,shelfY,backWallZ+.5,.21,.38,.23,shelfColor,.31);
+                box(bottleX,shelfY+.21,backWallZ+.5,.12,.06,.14,cream);
             }
         }
     }
@@ -671,87 +590,6 @@ export const createCumbysInterior = (scene) => {
     topPanel.position.set(fridgeBankCenterX, drinkFridgeHeight + 0.15, backWallZ);
     interiorGroup.add(topPanel);
     
-    // More checkout counters
-    for (let i = 0; i < 3; i++) {
-        const checkoutCounter = new THREE.Mesh(counterGeometry, counterMaterial);
-        checkoutCounter.position.set(-8 + i * 8, 0.6, -6);
-        assignFlavor(checkoutCounter, 'SUPERMARKET_CHECKOUT');
-        interiorGroup.add(checkoutCounter);
-        
-        // Cash register on each counter
-        const reg = new THREE.Mesh(registerGeometry, registerMaterial);
-        reg.position.set(-8 + i * 8 + 2, 1.2, -6);
-        interiorGroup.add(reg);
-    }
-    
-    
-    // Endcap displays at aisle ends - front ones moved back and rotated
-    const endcapGeometry = new THREE.BoxGeometry(4, 1.8, 1);
-    const endcapMaterial = warmGlow(0xFFD700);
-    const endcapPositions = [
-        { x: -7.5, z: -storeDepth/2 + 6, rotation: 0 }, // Back endcaps stay the same
-        { x: -2.5, z: -storeDepth/2 + 6, rotation: 0 },
-        { x: 2.5, z: -storeDepth/2 + 6, rotation: 0 },
-        { x: 7.5, z: -storeDepth/2 + 6, rotation: 0 },
-        { x: -7.5, z: storeDepth/2 - 14, rotation: Math.PI / 2 }, // Front endcaps rotated 90 degrees
-        { x: -2.5, z: storeDepth/2 - 14, rotation: Math.PI / 2 },
-        { x: 2.5, z: storeDepth/2 - 14, rotation: Math.PI / 2 },
-        { x: 7.5, z: storeDepth/2 - 14, rotation: Math.PI / 2 }
-    ];
-    endcapPositions.forEach(({ x, z, rotation }) => {
-        const endcap = new THREE.Mesh(endcapGeometry, endcapMaterial);
-        endcap.rotation.y = rotation;
-        endcap.position.set(x, 0.9, z);
-        assignFlavor(endcap, 'SUPERMARKET_ENDCAP');
-        interiorGroup.add(endcap);
-        
-        // Add products on endcap
-        for (let i = 0; i < 6; i++) {
-            const endcapProduct = new THREE.Mesh(
-                productGeometry,
-                warmGlow(productColors[Math.floor(Math.random() * productColors.length)])
-            );
-            endcapProduct.position.set(
-                x + (Math.random() - 0.5) * 1.8,
-                1.1 + Math.random() * 0.4,
-                z + (Math.random() - 0.5) * 0.8
-            );
-            interiorGroup.add(endcapProduct);
-        }
-    });
-    
-    // Add some floor displays (promotional items) - front ones moved back
-    const floorDisplayGeometry = new THREE.BoxGeometry(1.5, 0.3, 1.5);
-    const floorDisplayMaterial = warmGlow(0x888888);
-    const floorDisplayPositions = [
-        { x: -9, z: -storeDepth/2 + 12 }, // Back displays stay the same
-        { x: -4, z: -storeDepth/2 + 16 },
-        { x: 4, z: -storeDepth/2 + 12 },
-        { x: 9, z: -storeDepth/2 + 16 },
-        { x: -9, z: storeDepth/2 - 16 }, // Front displays moved back from -10 to -16
-        { x: 9, z: storeDepth/2 - 16 }
-    ];
-    floorDisplayPositions.forEach(({ x, z }) => {
-        const floorDisplay = new THREE.Mesh(floorDisplayGeometry, floorDisplayMaterial);
-        floorDisplay.position.set(x, 0.15, z);
-        assignFlavor(floorDisplay, 'SUPERMARKET_FLOOR_DISPLAY');
-        interiorGroup.add(floorDisplay);
-        
-        // Stack products on display
-        for (let i = 0; i < 4; i++) {
-            const displayProduct = new THREE.Mesh(
-                productGeometry,
-                warmGlow(productColors[Math.floor(Math.random() * productColors.length)])
-            );
-            displayProduct.position.set(
-                x + (Math.random() - 0.5) * 1.2,
-                0.3 + i * 0.35,
-                z + (Math.random() - 0.5) * 1.2
-            );
-            interiorGroup.add(displayProduct);
-        }
-    });
-    
     // Exit door at the front (where player enters)
     const doorGeometry = new THREE.BoxGeometry(2, 3, 0.2);
     const doorMaterial = createGlowingWireframeMaterial(0x8B4513, 1.0, 0.4);
@@ -761,15 +599,8 @@ export const createCumbysInterior = (scene) => {
     interiorGroup.add(exitDoor);
     markStructural(exitDoor);
     
-    // Collect all interactive items for flavor text system
-    const interactiveItems = [];
-    interiorGroup.traverse((object) => {
-        if (object.userData && object.userData.isInteractive) {
-            interactiveItems.push(object);
-        }
-    });
-    interiorGroup.userData.interactiveItems = interactiveItems;
-    
+    k.finish();
+
     compressInteriorToBounds(interiorGroup, storeWidth, storeDepth);
     applyInteriorScale(interiorGroup);
     scene.add(interiorGroup);

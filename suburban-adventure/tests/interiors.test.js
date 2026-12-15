@@ -51,9 +51,10 @@ test('suburban and city interiors have reachable discoveries, people and exits',
         assert.ok(result.interactiveItems.includes(result.signupSheet));
         for(const item of result.interactiveItems)assert.ok(!item.userData.flavorText.includes('Nothing particular.'));
     });
-    const keys='GROHOS SHOP BRICK MODERN INDUSTRIAL CHURCH TOWNHALL HOUSE HOSPITAL GRAVEYARD CLOTHING_STORE DRYCLEANER FLOWER_SHOP';
+    const keys='CUMBYS DUNKIN GROHOS SHOP BRICK MODERN INDUSTRIAL CHURCH TOWNHALL HOUSE HOSPITAL GRAVEYARD CLOTHING_STORE DRYCLEANER FLOWER_SHOP';
     const {cityVenues}=await import('../world/city-venues.js');
     const {getConversation}=await import('../content-loader.js');
+    const {animateFloatingDonuts}=await import('../animation.js');
     const city=Object.keys(cityVenues).map(type=>type.toUpperCase());
     for(const name of [...keys.split(' '),...city])await t.test(name,()=>{
         const key=name+'_INTERIOR',scene=new T.Scene();
@@ -61,6 +62,18 @@ test('suburban and city interiors have reachable discoveries, people and exits',
         for(const npc of w.npcs)assert.ok(getConversation(npc.userData.name,key)?.dialogue.length,npc.userData.name);
         w.interiorUpdate?.(0);
         w.interiorUpdate?.(.5);
+        if(name==='DUNKIN'){
+            const donuts=scene.userData.floatingDonutGroups[0].children;
+            assert.equal(donuts.length,24);
+            for(const step of [0,.5,5,10]){
+                if(step)animateFloatingDonuts(scene,step);
+                for(const donut of donuts){
+                    const r=Math.hypot(donut.position.x,donut.position.z);
+                    assert.ok(r>49 && r<111 && Math.abs(r-donut.userData.floatingDonut.radius)<1e-5);
+                }
+            }
+        }
+        if(name==='DUNKIN'||name==='CUMBYS')assert.ok(scene.userData.steamGroups.length);
         scene.updateMatrixWorld(true);
         assert.ok(w.interactiveItems.length>=4 && w.npcs.length && w.exitPortal);
         for(const o of w.interactiveItems)assert.ok(o.userData.flavorText?.length &&

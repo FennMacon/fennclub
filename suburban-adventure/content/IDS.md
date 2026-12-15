@@ -16,6 +16,11 @@ Reference for editing `content/flavor/*.txt`. Each ID appears in the game when t
 - `GRUMBY_CANDY` – Candy display
 - `GRUMBY_COFFEE_MACHINE` – Coffee machine
 - `GRUMBY_COFFEE_CORNER` – Coffee corner (area under sign)
+- `GRUMBY_TAPE` – Leah's Field Recorder
+- `GRUMBY_LOG` – Night Shift Log
+- `GRUMBY_SLUSH` – Twin Slush Machine
+- `GRUMBY_ICE` – Ice Chest
+- `GRUMBY_FLYER` – Loading Dock Flyer
 
 ## Supermarket (supermarket.txt)
 - `SUPERMARKET_SHELF` – Store shelf
@@ -38,6 +43,12 @@ Reference for editing `content/flavor/*.txt`. Each ID appears in the game when t
 - `DONUT_CONDIMENT` – Condiment station
 - `DONUT_TRASH` – Trash bin
 - `DONUT_RECYCLING` – Recycling bin
+- `DONUT_RECIPE` – Orbit Glaze Recipe
+- `DONUT_CHOIR` – Sunrise Choir Tape
+- `DONUT_MAP` – Donut Ephemeris
+- `DONUT_ORDER` – Standing Order
+- `DONUT_DAWN` – First Brew Timer
+- `DONUT_LAPTOP` – Open Laptop
 
 ## Clothing Store (clothing.txt)
 - `CLOTHING_MIRROR` – Mirror

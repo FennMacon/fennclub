@@ -67,3 +67,28 @@ The coffee corner is clearly marked by the prominent sign overhead. This area fe
 Beneath the glowing coffee sign, the corner is set up for self-service. The coffee machine sits ready, and you can see cups, lids, and condiments arranged for customer convenience.
 
 The coffee corner sign is impossible to miss - it's large, golden, and positioned high on the wall. The area below is organized for efficiency, with everything a customer needs within easy reach.
+
+=== GRUMBY_TAPE ===
+NAME: Leah's Field Recorder
+
+The red light is on. Through the little headphones you hear the cooler kick in, a coin drop, and yourself trying to be very quiet.
+
+=== GRUMBY_LOG ===
+NAME: Night Shift Log
+
+2:04 — fridge in B flat. 2:11 — delivery truck backs up in the same key. 2:12 — Theo ruins the take by yelling “I TOLD YOU.”
+
+=== GRUMBY_SLUSH ===
+NAME: Twin Slush Machine
+
+Blue raspberry turns just a little faster than cherry. Every few seconds the paddles line up and the whole counter sings.
+
+=== GRUMBY_ICE ===
+NAME: Ice Chest
+
+A bag has frozen into a single impressive cube. Theo's taped a microphone to the hatch to catch the exact second it cracks.
+
+=== GRUMBY_FLYER ===
+NAME: Loading Dock Flyer
+
+A photocopied invitation to the plaza show. Someone added “bring an extension cord” in the same thick marker they use for the milk prices.

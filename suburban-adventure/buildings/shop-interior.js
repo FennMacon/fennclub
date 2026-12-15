@@ -1,3 +1,4 @@
+import {galaxyDetails} from './galaxy-details.js';
 import {createCityRoom} from './city-rooms.js';
 import {cityVenues} from '../world/city-venues.js';
 import {roomKit} from './room-kit.js';
@@ -29,10 +30,6 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
     const floor = new THREE.Mesh(floorGeometry, floorMaterial);
     floor.rotation.x = -Math.PI / 2;
     interiorGroup.add(floor);
-    markStructural(floor);
-    markStructural(floor);
-    markStructural(floor);
-    markStructural(floor);
     markStructural(floor);
     
     // Basic walls
@@ -810,29 +807,27 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             break;
             
         case 'coffee': // Donut Galaxy
-            // Coffee counter/barista area - moved forward from back wall
-            const coffeeCounterGeometry = new THREE.BoxGeometry(10, 1.2, 2);
-            const coffeeCounterMaterial = warmGlow(0xFF4500); // Donut Galaxy signature orange
-            const coffeeCounter = new THREE.Mesh(coffeeCounterGeometry, coffeeCounterMaterial);
-            coffeeCounter.position.set(0, 0.6, -storeDepth/2 + 10);
-            assignFlavor(coffeeCounter, 'DONUT_COUNTER');
+            details=galaxyDetails(interiorGroup);
+            const coffeeCounter = new THREE.Mesh(new THREE.BoxGeometry(6,1.2,2),warmGlow(0xff4500));
+            coffeeCounter.position.set(0,.6,-15);
+            assignFlavor(coffeeCounter,'DONUT_COUNTER');
             interiorGroup.add(coffeeCounter);
-            
+
             // Coffee machines on counter
             const coffeeMachineGeometry = new THREE.BoxGeometry(1.5, 1.5, 1);
-            const coffeeMachineMaterial = warmGlow(0x000000);
+            const coffeeMachineMaterial = warmGlow(0xad99d6);
             for (let i = 0; i < 2; i++) {
                 const coffeeMachine = new THREE.Mesh(coffeeMachineGeometry, coffeeMachineMaterial);
-                coffeeMachine.position.set(-3 + i * 6, 1.35, -storeDepth/2 + 10);
+                coffeeMachine.position.set(-8 + i*16,2.01,-15);
                 assignFlavor(coffeeMachine, 'DONUT_ESPRESSO');
                 interiorGroup.add(coffeeMachine);
             }
             
             // Display case for donuts - moved forward with counter
-            const donutCaseGeometry = new THREE.BoxGeometry(6, 1.5, 1);
+            const donutCaseGeometry = new THREE.BoxGeometry(6, 1.36, 1.5);
             const donutCaseMaterial = warmGlow(0xFFFFFF);
             const donutCase = new THREE.Mesh(donutCaseGeometry, donutCaseMaterial);
-            donutCase.position.set(0, 0.75, -storeDepth/2 + 10);
+            donutCase.position.set(0,1.94,-14.96);
             assignFlavor(donutCase, 'DONUT_CASE');
             interiorGroup.add(donutCase);
 
@@ -840,33 +835,33 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const registerGeometry = new THREE.BoxGeometry(1.2, 0.6, 0.8);
             const registerMaterial = warmGlow(0x2F2F2F, 0.9);
             const register = new THREE.Mesh(registerGeometry, registerMaterial);
-            register.position.set(-1.6, 1.0, -storeDepth/2 + 9.7);
+            register.position.set(-9.84,1.56,-14.6);
             assignFlavor(register, 'DONUT_REGISTER');
             interiorGroup.add(register);
 
             const registerScreenGeometry = new THREE.PlaneGeometry(0.7, 0.45);
             const registerScreen = new THREE.Mesh(registerScreenGeometry, warmGlow(0x66FFCC, 0.7));
-            registerScreen.position.set(-1.6, 1.15, -storeDepth/2 + 9.31);
+            registerScreen.position.set(-9.84,1.74,-14.15);
             registerScreen.rotation.x = -Math.PI / 8;
             interiorGroup.add(registerScreen);
 
             const tipJarGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.55, 10);
             const tipJarMaterial = warmGlow(0x7FFFD4, 0.3);
             const tipJar = new THREE.Mesh(tipJarGeometry, tipJarMaterial);
-            tipJar.position.set(-0.5, 0.95, -storeDepth/2 + 9.7);
+            tipJar.position.set(-6.22,1.54,-14.43);
             assignFlavor(tipJar, 'DONUT_TIP_JAR');
             interiorGroup.add(tipJar);
 
             const strawDispenserGeometry = new THREE.BoxGeometry(0.35, 0.45, 0.35);
             const strawDispenser = new THREE.Mesh(strawDispenserGeometry, warmGlow(0xFFA07A, 0.8));
-            strawDispenser.position.set(1.8, 0.95, -storeDepth/2 + 9.7);
+            strawDispenser.position.set(6,1.49,-14.35);
             assignFlavor(strawDispenser, 'DONUT_STRAW');
             interiorGroup.add(strawDispenser);
 
             const strawBundleGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.4, 8);
             for (let s = 0; s < 5; s++) {
                 const straw = new THREE.Mesh(strawBundleGeometry, warmGlow(0xFFFFFF, 0.9));
-                straw.position.set(1.8 + (Math.random() - 0.5) * 0.25, 1.1 + Math.random() * 0.05, -storeDepth/2 + 9.7 + (Math.random() - 0.5) * 0.2);
+                straw.position.set(6+(Math.random()-.5)*.25,1.8+Math.random()*.05,-14.35+(Math.random()-.5)*.2);
                 straw.rotation.x = (Math.random() - 0.5) * 0.4;
                 interiorGroup.add(straw);
             }
@@ -876,7 +871,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             for (let c = 0; c < 3; c++) {
                 const cupStackMaterial = warmGlow(cupStackColors[c], 0.8);
                 const cupStack = new THREE.Mesh(cupStackGeometry, cupStackMaterial);
-                cupStack.position.set(-2.6 + c * 0.9, 1.05, -storeDepth/2 + 9.7);
+                cupStack.position.set(-10 + c*1.05,1.71,-15.7);
                 cupStack.userData.isInteractive = true;
                 cupStack.userData.name = "Cup Stack";
                 cupStack.userData.flavorText = [
@@ -892,7 +887,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const syrupNames = ["Vanilla", "Caramel", "Hazelnut"];
             for (let b = 0; b < 3; b++) {
                 const bottle = new THREE.Mesh(syrupBottleGeometry, warmGlow(syrupColors[b], 0.6));
-                bottle.position.set(2.8 - b * 0.5, 1.0, -storeDepth/2 + 9.6);
+                bottle.position.set(9+b*.72,1.66,-14.4);
                 bottle.userData.isInteractive = true;
                 bottle.userData.name = `${syrupNames[b]} Syrup`;
                 bottle.userData.flavorText = [
@@ -932,10 +927,10 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             
             for (let shelf = 0; shelf < 3; shelf++) {
                 const donutsPerShelf = 8;
-                const shelfY = 1 + shelf * 1.2;
+                const shelfY = 1.18 + shelf * 1.2;
                 for (let d = 0; d < donutsPerShelf; d++) {
                     const donutX = -rackWidth/2 + 0.8 + (d * (rackWidth - 1.6) / (donutsPerShelf - 1));
-                    const donutZ = -storeDepth/2 + 0.5 + Math.random() * 0.5;
+                    const donutZ = -23.91;
                     
                     // Base donut
                     const donutMaterial = warmGlow(rackDonutBaseColors[Math.floor(Math.random() * rackDonutBaseColors.length)]);
@@ -961,7 +956,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             for (let b = 0; b < 6; b++) {
                 const bakedX = -rackWidth/2 + 1 + (b * (rackWidth - 2) / 5);
                 const bakedZ = -storeDepth/2 + 0.5 + Math.random() * 0.5;
-                const topShelfY = 1 + 2 * 1.2;
+                const topShelfY = 4;
                 
                 if (Math.random() > 0.5) {
                     // Muffin
@@ -979,95 +974,34 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                 }
             }
 
-            // Menu board and signage
-            const menuBoardGeometry = new THREE.BoxGeometry(10, 5.2, 0.2, 3, 4, 3);
-            const menuBoard = new THREE.Mesh(menuBoardGeometry, warmGlow(0x1E1E1E, 0.8));
-            menuBoard.position.set(0, 6.9, -storeDepth/2 + 0.2);
-            assignFlavor(menuBoard, 'DONUT_MENU');
+            // Keep the gold menu visible above the rack. Place the inspectable
+            // copy on the ordering ledge so the two interactions are distinct.
+            const board=document.createElement('canvas');
+            board.width=1024; board.height=512;
+            const ctx=board.getContext('2d');
+            ctx.fillStyle='#22152e';ctx.fillRect(0,0,1024,512);
+            ctx.fillStyle='#ff99c9';ctx.font='bold 58px monospace';
+            ctx.fillText('D O N U T   G A L A X Y',102,78);
+            ctx.font='bold 34px monospace';
+            const specials=[
+                ['SUNRISE BREW','2.25','ORBIT GLAZE','1.75'],
+                ['COLD BREW','3.25','MOON CRULLER','2.25'],
+                ['ESPRESSO','2.50','STAR JELLY','2.00'],
+                ['MATCHA LATTE','4.00','COMET CAKE','2.75'],
+                ['MOCHA','3.50','HALF DOZEN','9.00']
+            ];
+            specials.forEach(([drink,price,pastry,cost],i)=>{
+                const y=164+i*76;
+                ctx.fillStyle='#ff9c53';ctx.fillRect(36,y-50,952,4);
+                ctx.fillStyle='#fff4db';ctx.fillText(drink,46,y);ctx.fillText(pastry,548,y);
+                ctx.fillStyle='#ffcf71';ctx.fillText(price,375,y);ctx.fillText(cost,890,y);
+            });
+            const menuMap=new THREE.CanvasTexture(board);
+            menuMap.colorSpace=THREE.SRGBColorSpace;
+            const menuBoard=new THREE.Mesh(new THREE.PlaneGeometry(10,5),new THREE.MeshBasicMaterial({map:menuMap}));
+            menuBoard.position.set(0,7,-24);
             interiorGroup.add(menuBoard);
-
-            const menuLineGeometry = new THREE.BoxGeometry(9.6, 0.05, 0.04);
-            for (let line = 0; line < 14; line++) {
-                const menuLine = new THREE.Mesh(menuLineGeometry, warmGlow(0xDF9327, 0.4));
-                menuLine.position.set(0, 8.45 + 0.7 - line * 0.35, -storeDepth/2 + 0.25);
-                interiorGroup.add(menuLine);
-            }
-
-            // Menu text - coffee shop items in white
-            const textMaterial = warmGlow(0xFFFFFF, 0.95);
-            
-            // Helper function to create text-like rectangular shapes (multiple boxes per item to simulate letters)
-            const createMenuItem = (x, y, letterCount = 8) => {
-                const letterWidth = 0.12;
-                const letterSpacing = 0.15;
-                const startX = x - (letterCount * letterSpacing) / 2;
-                
-                for (let i = 0; i < letterCount; i++) {
-                    const letter = new THREE.Mesh(
-                        new THREE.BoxGeometry(letterWidth, 0.15, 0.02, 1, 1, 1),
-                        textMaterial
-                    );
-                    letter.position.set(startX + i * letterSpacing, y, -storeDepth/2 + 0.22);
-                    interiorGroup.add(letter);
-                }
-            };
-            
-            // Coffee drinks - left column (letterCount approximates word length)
-            createMenuItem(-3.5, 9.0, 10); // CAPPUCCINO
-            createMenuItem(-3.5, 8.5, 5); // LATTE
-            createMenuItem(-3.5, 8.0, 5); // MOCHA
-            createMenuItem(-3.5, 7.5, 9); // AMERICANO
-            createMenuItem(-3.5, 7.0, 9); // MACCHIATO
-            createMenuItem(-3.5, 6.5, 11); // FRAPPUCCINO
-            createMenuItem(-3.5, 6.0, 10); // ICED COFFEE
-            createMenuItem(-3.5, 5.5, 8); // COLD BREW
-            createMenuItem(-3.5, 5.0, 11); // MATCHA LATTE
-            
-            // Baked goods - right column
-            createMenuItem(1.5, 9.0, 7); // MUFFINS
-            createMenuItem(1.5, 8.5, 9); // CROISSANTS
-            createMenuItem(1.5, 8.0, 6); // BAGELS
-            createMenuItem(1.5, 7.5, 7); // COOKIES
-            createMenuItem(1.5, 6.0, 6); // SCONES
-            createMenuItem(1.5, 5.5, 8); // PASTRIES
-            createMenuItem(1.5, 5.0, 10); // DONUTS
-            
-            // Prices - right side (multiple boxes to simulate price text)
-            const createPrice = (x, y) => {
-                // Create 4-5 boxes to simulate a price like "$3.50"
-                const priceBoxWidth = 0.1;
-                const priceSpacing = 0.12;
-                const priceStartX = x - 0.2;
-                
-                for (let i = 0; i < 5; i++) {
-                    const priceBox = new THREE.Mesh(
-                        new THREE.BoxGeometry(priceBoxWidth, 0.12, 0.02, 1, 1, 1),
-                        textMaterial
-                    );
-                    priceBox.position.set(priceStartX + i * priceSpacing, y, -storeDepth/2 + 0.22);
-                    interiorGroup.add(priceBox);
-                }
-            };
-            
-            // Prices for coffee drinks
-            createPrice(-1.2, 9.0);
-            createPrice(-1.2, 8.5);
-            createPrice(-1.2, 8.0);
-            createPrice(-1.2, 7.5);
-            createPrice(-1.2, 7.0);
-            createPrice(-1.2, 6.5);
-            createPrice(-1.2, 6.0);
-            createPrice(-1.2, 5.5);
-            createPrice(-1.2, 5.0);
-            
-            // Prices for baked goods
-            createPrice(4.0, 9.0);
-            createPrice(4.0, 8.5);
-            createPrice(4.0, 8.0);
-            createPrice(4.0, 7.5);
-            createPrice(4.0, 6.0);
-            createPrice(4.0, 5.5);
-            createPrice(4.0, 5.0);
+            details.item('DONUT_MENU',-5.86,1.8,-15.62,1,.95,.12);
 
             // Floating donut circle feature
             const donutCircleGroup = new THREE.Group();
@@ -1083,10 +1017,9 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const sprinkleColors = [0xFF69B4, 0x87CEEB, 0x98FB98, 0xFFD700, 0xFFA500];
 
             const donutCount = 24;
-            const baseRadius = 50; // Inner radius for galaxy-like distribution
-            const maxRadius = 110; // Outer radius within 50x50 room
+            const baseRadius = 50; // The galaxy orbits outside the transparent shop.
+            const maxRadius = 110;
             const baseHeight = 8;
-            const spiralTurns = 1.75; // Number of spiral turns
             const ringCount = 3;
             const ringSpinDirections = Array.from({ length: ringCount }, () => (Math.random() > 0.5 ? 1 : -1));
             const ringSpinAxes = ['y', 'x', 'z'];
@@ -1099,7 +1032,6 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                 const radiusOffset = (Math.random() - 0.5) * 0.8;
                 const heightOffset = (Math.random() - 0.5) * 0.4;
                 const spiralProgress = i / donutCount;
-                const spiralAngle = baseAngle + spiralTurns * Math.PI * 2 * spiralProgress;
                 const radialRange = baseRadius + (maxRadius - baseRadius) * spiralProgress;
                 const ringIndex = i % ringCount;
                 const ringRadius = radialRange + radiusOffset;
@@ -1119,7 +1051,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                 frosting.userData = {
                     frostingSpin: {
                         speed: (Math.random() > 0.5 ? 1 : -1) * (0.4 + Math.random() * 0.4),
-                        axis: ['x', 'y'][Math.floor(Math.random() * 3)]
+                        axis: ['x', 'y'][Math.floor(Math.random() * 2)]
                     }
                 };
                 donut.add(frosting);
@@ -1150,6 +1082,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                     donut.add(sprinkle);
                 }
 
+                donut.userData.keepPosition = true;
                 donut.userData.floatingDonut = {
                     orbitAngle: baseAngle,
                     radius: ringRadius,
@@ -1164,9 +1097,9 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                 };
 
                 donut.position.set(
-                    Math.cos(spiralAngle) * ringRadius,
+                    Math.cos(baseAngle) * ringRadius,
                     ringHeight,
-                    Math.sin(spiralAngle) * ringRadius
+                    Math.sin(baseAngle) * ringRadius
                 );
 
                 donutCircleGroup.add(donut);
@@ -1219,7 +1152,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                     tableGroup.add(chair);
                     
                     const back = new THREE.Mesh(donutGalaxyChairBackGeometry, donutGalaxyChairMaterial);
-                    back.position.set(cx, 1.0, cz + (cz > 0 ? 0.3 : -0.3));
+                    back.position.set(cx*1.25, 1.0, cz*1.25);
                     back.rotation.y = rot;
                     tableGroup.add(back);
                 });
@@ -1230,69 +1163,42 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             };
             
             // Add tables in the front area (customer seating)
-            const tablePositions = [
-                { x: -8, z: 8, rot: 0 },
-                { x: 0, z: 10, rot: 0 },
-                { x: 8, z: 8, rot: 0 },
-                { x: -8, z: 18, rot: 0 },
-                { x: 0, z: 18, rot: 0 },
-                { x: 8, z: 18, rot: 0 }
-            ];
-            
-            tablePositions.forEach(({ x, z, rot }) => {
-                const tableGroup = createTableWithChairs(x, z, rot);
-                interiorGroup.add(tableGroup);
-            });
-            
+            const tablePositions=[-8,8].flatMap(x=>[7,17].map(z=>({x,z})));
+            for(const {x,z} of tablePositions){
+                interiorGroup.add(createTableWithChairs(x,z));
+                details.drum(x,.36,z,.13,.72,details.cream);
+                details.block(x,z,3.2,3.2);
+            }
+
             // Window seating along side walls
             const windowSeatGeometry = new THREE.BoxGeometry(8, 0.8, 1.5);
             const windowSeatMaterial = warmGlow(0xFF8C00, 0.7); // Orange bench
             const windowSeatCushionGeometry = new THREE.BoxGeometry(7.5, 0.2, 1.3);
             const windowSeatCushionMaterial = warmGlow(0xFF4500, 0.6); // Bright orange cushion
             
-            // Left wall window seating
-            for (let i = 0; i < 3; i++) {
-                const seatZ = -storeDepth/2 + 5 + i * 8;
+            for(const side of [-1,1])for(const seatZ of [-16,-6,5,15]){
                 const windowSeat = new THREE.Mesh(windowSeatGeometry, windowSeatMaterial);
-                windowSeat.position.set(-storeWidth/2 + 0.75, 0.4, seatZ);
-                interiorGroup.add(windowSeat);
-                
                 const cushion = new THREE.Mesh(windowSeatCushionGeometry, windowSeatCushionMaterial);
-                cushion.position.set(-storeWidth/2 + 0.75, 0.8, seatZ);
-                interiorGroup.add(cushion);
-                
-                // Small tables in front of window seats
+                windowSeat.position.set(side*23.8,.4,seatZ);
+                cushion.position.set(side*23.8,.8,seatZ);
+                windowSeat.rotation.y=cushion.rotation.y=Math.PI/2;
+                interiorGroup.add(windowSeat,cushion);
+                details.block(side*23.8,seatZ,1.5,8);
                 const windowTable = new THREE.Mesh(donutGalaxyTableGeometry, donutGalaxyTableMaterial);
-                windowTable.scale.set(0.7, 1, 0.7);
-                windowTable.position.set(-storeWidth/2 + 2.5, 0.75, seatZ);
+                windowTable.scale.set(.7,1,.7);
+                windowTable.position.set(side*22,.93,seatZ);
+                details.drum(side*22,.44,seatZ,.11,.88,details.cream);
+                details.block(side*22,seatZ,1.14,1.14);
                 interiorGroup.add(windowTable);
             }
-            
-            // Right wall window seating
-            for (let i = 0; i < 3; i++) {
-                const seatZ = -storeDepth/2 + 5 + i * 8;
-                const windowSeat = new THREE.Mesh(windowSeatGeometry, windowSeatMaterial);
-                windowSeat.position.set(storeWidth/2 - 0.75, 0.4, seatZ);
-                interiorGroup.add(windowSeat);
-                
-                const cushion = new THREE.Mesh(windowSeatCushionGeometry, windowSeatCushionMaterial);
-                cushion.position.set(storeWidth/2 - 0.75, 0.8, seatZ);
-                interiorGroup.add(cushion);
-                
-                // Small tables in front of window seats
-                const windowTable = new THREE.Mesh(donutGalaxyTableGeometry, donutGalaxyTableMaterial);
-                windowTable.scale.set(0.7, 1, 0.7);
-                windowTable.position.set(storeWidth/2 - 2.5, 0.75, seatZ);
-                interiorGroup.add(windowTable);
-            }
-            
+
             // =====================================================
             // CONDIMENT STATION - Between counter and seating
             // =====================================================
             const coffeeCondimentStationGeometry = new THREE.BoxGeometry(4, 1, 1.5);
             const coffeeCondimentStationMaterial = warmGlow(0xFFFFFF, 0.9);
             const coffeeCondimentStation = new THREE.Mesh(coffeeCondimentStationGeometry, coffeeCondimentStationMaterial);
-            coffeeCondimentStation.position.set(0, 0.5, -storeDepth/2 + 15);
+            coffeeCondimentStation.position.set(8,.5,-6);
             assignFlavor(coffeeCondimentStation, 'DONUT_CONDIMENT');
             interiorGroup.add(coffeeCondimentStation);
             
@@ -1307,14 +1213,14 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             
             condimentPositions.forEach(({ x, z, color }) => {
                 const container = new THREE.Mesh(condimentContainerGeometry, warmGlow(color, 0.8));
-                container.position.set(x, 1.0, -storeDepth/2 + 15 + z);
+                container.position.set(8+x,1.2,-6+z);
                 interiorGroup.add(container);
             });
             
             // Napkin dispenser
             const napkinDispenserGeometry = new THREE.BoxGeometry(0.4, 0.6, 0.3);
             const napkinDispenser = new THREE.Mesh(napkinDispenserGeometry, warmGlow(0xFFFFFF, 0.9));
-            napkinDispenser.position.set(-2, 0.8, -storeDepth/2 + 15);
+            napkinDispenser.position.set(6.24,1.3,-5.62);
             interiorGroup.add(napkinDispenser);
             
             // =====================================================
@@ -1334,6 +1240,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             recyclingBin.position.set(-storeWidth/2 + 4.5, 0.6, -storeDepth/2 + 15);
             assignFlavor(recyclingBin, 'DONUT_RECYCLING');
             interiorGroup.add(recyclingBin);
+            details.block(-21.25,-10,2.3,.8);
             
             // =====================================================
             // PLANTS AND DECORATIONS
@@ -1344,12 +1251,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const coffeePlantLeafMaterial = warmGlow(0x228B22, 0.7);
             
             // Plants on tables
-            const plantPositions = [
-                { x: -8, z: 8 },
-                { x: 0, z: 10 },
-                { x: 8, z: 8 }
-            ];
-            
+            const plantPositions = tablePositions.filter(({z})=>z===7);
             plantPositions.forEach(({ x, z }) => {
                 const plantGroup = new THREE.Group();
                 
@@ -1409,7 +1311,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                 interiorGroup.add(frame);
                 
                 const artwork = new THREE.Mesh(artworkGeometry, artworkMaterial);
-                artwork.position.set(x, 3, z + (rot > 0 ? 0.06 : -0.06));
+                artwork.position.set(x + (rot > 0 ? .06 : -.06), 3, z);
                 artwork.rotation.y = rot;
                 interiorGroup.add(artwork);
             });
@@ -1535,18 +1437,13 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                 }
             };
 
-            const shelfPositions = [
-                { x: -storeWidth / 2 + 5, z: storeDepth / 2 - 10, rotationY: 0 },
-                { x: -storeWidth / 2 + 6, z: 0, rotationY: 0 },
-                { x: storeWidth / 2 - 6, z: -storeDepth / 2 + 12, rotationY: Math.PI },
-                { x: storeWidth / 2 - 5, z: storeDepth / 2 - 14, rotationY: Math.PI }
-            ];
-
+            const shelfPositions = [-16,16].flatMap(x=>[-13,1].map(z=>({x,z,rotationY:0})));
             shelfPositions.forEach(({ x, z, rotationY }, index) => {
                 const shelfUnit = new THREE.Mesh(shelfUnitGeometry, shelfUnitMaterial);
                 shelfUnit.position.set(x, 1.6, z);
                 shelfUnit.rotation.y = rotationY;
                 createShelfContents(shelfUnit, -1.4, index);
+                details.block(x,z,4,.85);
                 interiorGroup.add(shelfUnit);
             });
             
@@ -1569,7 +1466,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             
             const seatingLayouts = [
                 {
-                    position: { x: -20, z: 16 },
+                    position: { x: -16, z: 16 },
                     rotation: Math.PI / 12,
                     chairs: [
                         { x: -1.1, z: 0.2, rotation: Math.PI / 2 },
@@ -1578,7 +1475,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                     decor: 'soloDonut'
                 },
                 {
-                    position: { x: 18, z: 14 },
+                    position: { x: 16, z: 14 },
                     rotation: -Math.PI / 5,
                     chairs: [
                         { x: -1.3, z: 0.7, rotation: Math.PI / 3 },
@@ -1588,7 +1485,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                     decor: 'trioCatchUp'
                 },
                 {
-                    position: { x: -24, z: -12 },
+                    position: { x: -16, z: -6 },
                     rotation: -Math.PI / 9,
                     chairs: [
                         { x: -1.2, z: 0.8, rotation: Math.PI / 1.4 },
@@ -1598,7 +1495,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                     decor: 'coffeeAndLaptop'
                 },
                 {
-                    position: { x: 0, z: -18 },
+                    position: { x: -9, z: -5 },
                     rotation: Math.PI / 2,
                     chairs: [
                         { x: -1.1, z: 1, rotation: Math.PI / 2 },
@@ -1609,7 +1506,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                     decor: 'familyTreat'
                 },
                 {
-                    position: { x: 22, z: 0 },
+                    position: { x: 15, z: 6 },
                     rotation: -Math.PI / 4,
                     chairs: [
                         { x: -1.2, z: 0.1, rotation: Math.PI / 2 },
@@ -1725,6 +1622,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                         laptopScreen.position.set(0.3, 0.85, -0.45);
                         laptopScreen.rotation.y = Math.PI / 6;
                         laptopScreen.rotation.x = Math.PI / 9;
+                        assignFlavor(laptopScreen,'DONUT_LAPTOP');
                         group.add(laptopScreen);
                         
                         addNapkin(group, 0.6, 0.2);
@@ -1767,7 +1665,11 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                     cluster.add(chair);
                 });
                 
-                decorateTableSetting(cluster, layout.decor);
+                const setting=new THREE.Group();
+                setting.position.y=.37;
+                decorateTableSetting(setting, layout.decor);
+                cluster.add(setting);
+                details.block(layout.position.x,layout.position.z,3.42,3.42);
                 
                 cluster.position.set(layout.position.x, 0, layout.position.z);
                 cluster.rotation.y = layout.rotation || 0;
@@ -1777,6 +1679,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             // Brew station behind the counter
             const brewingStation = new THREE.Group();
             brewingStation.position.set(12, 0, -storeDepth/2 + 1.5);
+            details.box(12,.18,-23.5,8.83,.36,1.45,details.trim);
             
             const brewerCounterGeometry = new THREE.BoxGeometry(9, 0.4, 1.6);
             const brewerCounter = new THREE.Mesh(brewerCounterGeometry, warmGlow(0x2F4F4F, 0.7));
@@ -1819,8 +1722,8 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             
             // High-top counter with stools along the window
             const highTopGroup = new THREE.Group();
-            highTopGroup.position.set(-24, 0, 10);
-            highTopGroup.rotation.y = Math.PI / 6;
+            highTopGroup.position.set(-19, 0, 9);
+            for(const dx of [-2.95,2.95])details.box(-19+dx,.54,9,.15,1.08,1.17);
             
             const highTopSurfaceGeometry = new THREE.BoxGeometry(6.5, 0.2, 1.4);
             const highTopSurface = new THREE.Mesh(highTopSurfaceGeometry, warmGlow(0xA0522D, 0.8));
@@ -1845,7 +1748,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                 seat.position.y = 1.1;
                 stoolGroup.add(seat);
                 
-                stoolGroup.position.set(offset, 0, 0.4);
+                stoolGroup.position.set(offset, 0, 1.54);
                 highTopGroup.add(stoolGroup);
             });
             
@@ -1862,7 +1765,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             
             // Self-serve condiment station
             const condimentStation = new THREE.Group();
-            condimentStation.position.set(24, 0, -10);
+            condimentStation.position.set(17, 0, -8);
             const condimentCounterGeometry = new THREE.BoxGeometry(4, 0.6, 1.2);
             const condimentCounter = new THREE.Mesh(condimentCounterGeometry, warmGlow(0x8B4513, 0.8));
             condimentCounter.position.y = 0.3;
@@ -1891,13 +1794,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const trayStackGeometry = new THREE.BoxGeometry(0.7, 0.2, 0.9);
             const cleaningBottleGeometry = new THREE.CylinderGeometry(0.12, 0.18, 0.7, 8);
             const filterBoxGeometry = new THREE.BoxGeometry(0.9, 0.3, 0.7);
-            const storagePositions = [
-                { x: storeWidth/2 - 1.5, z: -storeDepth/2 + 4 },
-                { x: storeWidth/2 - 1.5, z: -storeDepth/2 + 8 },
-                { x: storeWidth/2 - 1.5, z: -storeDepth/2 + 12 },
-                { x: storeWidth/2 - 1.5, z: -storeDepth/2 + 16 }
-            ];
-            
+            const storagePositions = [-8,-5,5,8].map(dx=>({x:dx*2.4,z:23}));
             const decorateStorageShelf = (shelf, variantIndex) => {
                 const variant = variantIndex % 4;
                 switch (variant) {
@@ -1952,6 +1849,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                 const storageShelf = new THREE.Mesh(coffeeStorageShelfGeometry, coffeeStorageShelfMaterial);
                 storageShelf.position.set(pos.x, 1.6, pos.z);
                 decorateStorageShelf(storageShelf, index);
+                details.block(pos.x,pos.z,2.2,.92);
                 interiorGroup.add(storageShelf);
             });
             break;

@@ -178,6 +178,7 @@ const INTERIOR_NPC_CONFIG = {
 };
 
 const suburbanPlacements = {
+    Leah: [-9,-8.4], Theo: [17,10.4], Kayla: [-7,-17.5],
     Tony: [5,-9], Nina: [-11,-10], Priya: [-9,-16], 'Mr. Clean': [10,14],
     Elli: [3,-18], 'Pastor Ruth': [3,-13], Clara: [-12,-12], June: [-9,-6],
     'Nurse Mel': [6,-8], Owen: [-15,-17], Harvey: [9,-14], Customer: [1,-13],

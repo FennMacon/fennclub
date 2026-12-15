@@ -82,15 +82,9 @@ The menu board glows softly against the wall, its dark surface contrasting with 
 === DONUT_FLOATING ===
 NAME: Floating Donut Galaxy
 
-Above you, donuts float in a mesmerizing spiral pattern, creating a galaxy of treats. They orbit slowly, spinning and bobbing gently in the air. This is Donut Galaxy's signature feature - a cosmic display that gives the shop its name.
+Twenty-four donuts orbit the shop. From the middle of the floor you can follow a single one past the windows, behind the menu, and back around again.
 
-The floating donuts form three distinct rings, each rotating at its own pace. Some spin clockwise, others counter-clockwise, creating a hypnotic dance. Sprinkles and frosting catch the light as they rotate, making the whole display sparkle.
-
-This is unlike anything you've seen in a coffee shop. Twenty-four donuts float overhead in a spiral galaxy formation, each one decorated with colorful frosting and sprinkles. They move slowly, creating a sense of wonder and magic.
-
-The floating donut galaxy is the centerpiece of Donut Galaxy's atmosphere. The donuts orbit in elegant spirals, some higher, some lower, creating depth and movement. It's both beautiful and slightly surreal - like a dream made real.
-
-You look up at the cosmic display of floating donuts. They drift in graceful orbits, their frosting glistening in the shop's warm light. The spiral pattern reminds you of a galaxy, which is exactly what the shop's name promises.
+A pink donut drifts past the glass, slowly turning end over end. For a moment a sprinkle lines up perfectly with a star on the floor.
 
 === DONUT_CONDIMENT ===
 NAME: Condiment Station
@@ -114,3 +108,33 @@ NAME: Recycling Bin
 A green recycling bin for plastic cups and other recyclables. Donut Galaxy is committed to being environmentally friendly.
 
 The bin is clearly labeled with recycling symbols. It sits next to the trash bin, making it easy for customers to sort their waste.
+
+=== DONUT_RECIPE ===
+NAME: Orbit Glaze Recipe
+
+Kayla's drawn a spiral in the margin. Start at the center, go around twice, and lift the spoon before you get to the edge of the universe.
+
+=== DONUT_CHOIR ===
+NAME: Sunrise Choir Tape
+
+A coffee spoon counts everyone in. On the second verse a delivery driver comes in with a bass part so low the windows shake.
+
+=== DONUT_MAP ===
+NAME: Donut Ephemeris
+
+Twenty-four pencil dots on a napkin. The regulars use the pink one to tell when the first bus is due.
+
+=== DONUT_ORDER ===
+NAME: Standing Order
+
+Six coffees, five different ways. The sixth is for whoever unlocks the door on a cold morning.
+
+=== DONUT_DAWN ===
+NAME: First Brew Timer
+
+The dial is set twelve minutes before sunrise. Someone nudges it a little every night.
+
+=== DONUT_LAPTOP ===
+NAME: Open Laptop
+
+A recording session named LAST CALL. Kayla has given each regular a separate track, including the guy who only ever clears his throat.

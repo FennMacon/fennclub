@@ -378,7 +378,7 @@ export const animateClouds = (streetElements, camera, scene) => {
 };
 
 // Animate floating donut circles inside interiors
-const animateFloatingDonuts = (scene, deltaTime) => {
+export const animateFloatingDonuts = (scene, deltaTime, clockTime=time) => {
     if (!scene || !scene.userData || !scene.userData.floatingDonutGroups) return;
     
     const groups = scene.userData.floatingDonutGroups.filter(group => group && group.parent);
@@ -403,7 +403,7 @@ const animateFloatingDonuts = (scene, deltaTime) => {
             
             child.position.x = Math.cos(donutData.orbitAngle) * radius;
             child.position.z = Math.sin(donutData.orbitAngle) * radius;
-            child.position.y = baseHeight + Math.sin(time * floatFrequency + floatPhase) * floatAmplitude;
+            child.position.y = baseHeight + Math.sin(clockTime * floatFrequency + floatPhase) * floatAmplitude;
             
             const spinDelta = spinSpeed * (deltaTime || 0);
             if (spinAxis === 'x') {
@@ -528,11 +528,11 @@ export const animateCounterFlowers = (scene, deltaTime) => {
 
 // Animate bus
 // Animate coffee pot steam
-export const animateCoffeeSteam = (scene, deltaTime) => {
+export const animateCoffeeSteam = (scene, deltaTime, clockTime=time) => {
     (scene.userData.steamGroups || []).forEach((object) => {
         if (object.userData && object.userData.steamParticles) {
             const steamParticles = object.userData.steamParticles;
-            const time = getTime();
+            const time = clockTime;
             
             steamParticles.forEach((particle) => {
                 // Calculate rise based on time and speed (looping)
