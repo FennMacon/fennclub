@@ -120,9 +120,7 @@ const galleryData = {
         {
             title: "The Boulders Cookbook",
             description: "Family recipe website",
-            url: "img/boulderscookbook.png",
-            directImage: true,
-            externalLink: "http://boulderscookbook.com/"
+            url: "https://boulderscookbook.com/"
         }
     ],
     digital: [
