@@ -23,7 +23,7 @@ function createLighting(scene, scenery) {
     const lamps = [], windows = [], bulbs = [];
     scene.traverse(node => {
         if (node.userData.streetLamp) lamps.push(node);
-        if (node.userData.windowPane) windows.push({ material: node.material, base: node.material.color.clone() });
+        if (node.userData.windowPane) windows.push({ material: node.material, base: node.material.color.clone(), tinted: node.userData.tintedGlass });
     });
     for (const lamp of lamps) {
         scenery.push(lamp);
@@ -54,7 +54,12 @@ function createLighting(scene, scenery) {
         last = night;
         pool.opacity = .5 * night;
         glow.opacity = .85 * night;
-        for (const { material, base } of windows) {
+        for (const { material, base, tinted } of windows) {
+            // Tinted panes multiply this light by the blue vertex color.
+            if (tinted) {
+                material.color.setRGB(1 + 10 * night, 1 + 2.2 * night, 1 - .38 * night);
+                continue;
+            }
             material.color.copy(base).lerp(amber, night * .72).multiplyScalar(1 + night * .45);
         }
     };

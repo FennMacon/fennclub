@@ -8,6 +8,7 @@ import { UNIFIED_MAP_ZONES, UNIFIED_MAP, CITY_MAP_ZONES } from '../scenes.js';
 import { getCarLaneOffset, HORIZONTAL_BOUNDS, CONNECTOR_X, ZONE_STREET_WIDTH, ZONE_STREET_X_MIN, ZONE_STREET_X_MAX, SUBURBAN_ZONE_STREET_WIDTH, SUBURBAN_ZONE_STREET_X_MIN, SUBURBAN_ZONE_STREET_X_MAX, SUBURBAN_RIGHT_CORNER_X, SUBURBAN_RIGHT_OUTER_CORNER_X, SUBURBAN_HORIZONTAL_BOUNDS, CITY_CONNECTOR_X } from '../roads.js';
 import { GROUND_COLORS, ZONE_SIZE, GROUND_LAYERS, SIDEWALK_DEPTH } from './constants.js';
 
+import { createSuburbanFacade, addLandmarkTrim } from './suburban-facades.js';
 import { getShopsForZone } from './config.js';
 export { createForestClearings, createCarnival, createMansionCompound, createRiver, createSubwayStop, createTripleDeckers, createRecordStrip, createResidentialBlock, createFoodRow, createUrbanPark } from './landmarks.js';
 export { createConnectorRoads, createCityConnectorRoads, createConnectorVehicles, createCityConnectorVehicles } from './transport.js';
@@ -2272,17 +2273,23 @@ export const createZoneScene = (scene, zoneConfig, zoneOffset, zoneKey) => {
         }
         
         // Create building at X position (Z=0 since it's in frontShopsGroup which handles Z)
-        const building = createBuildingFacade(currentX, 0, shop.width, shopHeight, facadeDepth, shop.style);
+        // Keep existing portal coordinates. The cleaner and cafe centers are
+        // only 13 units apart, so allow a little space between their walls.
+        const width = shop.style === 'coffee' ? 13.5 : shop.width;
+        const building = isCityMap
+            ? createBuildingFacade(currentX, 0, shop.width, shopHeight, facadeDepth, shop.style)
+            : createSuburbanFacade(shop.style, shop.name, width, shopHeight, facadeDepth);
+        building.position.x = currentX;
         building.userData.buildingName = shop.name;
         building.userData.buildingStyle = shop.style;
         
-        // Add shop sign (positioned relative to the group)
-        const signGeometry = new THREE.PlaneGeometry(shop.width * 0.8, 1, 4, 1);
-        const signMaterial = createWireframeMaterial(shop.signColor);
-        const sign = new THREE.Mesh(signGeometry, signMaterial);
-        sign.position.set(currentX, shopHeight - 0.5, 0.1); // Position close to building facade front
-        frontShopsGroup.add(sign); // Add to front shops group
-        
+        if (isCityMap) {
+            const signGeometry = new THREE.PlaneGeometry(shop.width * 0.8, 1, 4, 1);
+            const sign = new THREE.Mesh(signGeometry, createWireframeMaterial(shop.signColor));
+            sign.position.set(currentX, shopHeight - 0.5, 0.1);
+            frontShopsGroup.add(sign);
+        }
+
         // Add shop name to streetElements for future reference
         streetElements[`${shop.name.replace(/[^a-zA-Z]/g, '').toLowerCase()}Shop`] = building;
         
@@ -2313,7 +2320,9 @@ export const createZoneScene = (scene, zoneConfig, zoneOffset, zoneKey) => {
     // NPCs will be created by the createNPCs function later in the scene creation
     
     // Karaoke sign above the door (only for karaoke bar zones)
-    if (zoneShopConfig.centerBar === 'karaoke') {
+    if (zoneShopConfig.centerBar === 'karaoke' && !isCityMap) {
+        streetElements.karaokeSigns = addLandmarkTrim(streetElements.buildingGroup, 'karaoke');
+    } else if (zoneShopConfig.centerBar === 'karaoke') {
     const buildingHeight = 5; // Karaoke building height
     const signGeometry = new THREE.BoxGeometry(10, 1.2, 0.5, 6, 2, 1);
     const signMaterial = createWireframeMaterial(0xff00ff);
@@ -2411,10 +2420,12 @@ export const createZoneScene = (scene, zoneConfig, zoneOffset, zoneKey) => {
     const additionalLamps = [];
     for (let x = -120; x <= 120; x += 30) {
         if ((x !== -10 && x !== 10 && x !== 0) && !nearIntersection(x)) {
-            const nearLamp = createStreetLamp(x);
+            // Place lamps beside the doors at Grumby's, the studio and Juniper.
+            const plaza = zoneSceneKey === 'PLAZA';
+            const nearLamp = createStreetLamp(plaza && x === -60 ? -66 : x);
             nearSidewalkElementsGroup.add(nearLamp);
             additionalLamps.push(nearLamp);
-            const farLamp = createStreetLamp(x);
+            const farLamp = createStreetLamp(plaza && Math.abs(x) === 30 ? 35 * Math.sign(x) : x);
             farSidewalkElementsGroup.add(farLamp);
             additionalLamps.push(farLamp);
         }
@@ -2485,7 +2496,8 @@ export const createZoneScene = (scene, zoneConfig, zoneOffset, zoneKey) => {
     const additionalBenches = [];
     for (let x = -100; x <= 100; x += 25) {
         if ((x !== -8 && x !== 8 && x !== 0) && !nearIntersection(x)) {
-            const nearBench = createBench(x);
+            const benchX = x === -25 ? -27.5 : x === 50 ? 55 : x;
+            const nearBench = createBench(zoneSceneKey === 'PLAZA' ? benchX : x);
             nearSidewalkElementsGroup.add(nearBench);
             additionalBenches.push(nearBench);
             const farBench = createBench(x);
@@ -2521,7 +2533,7 @@ export const createZoneScene = (scene, zoneConfig, zoneOffset, zoneKey) => {
     };
     for (let x = -110; x <= 110; x += 35) {
         if (x !== -12 && x !== 12 && !tooCloseToOther(x) && !nearIntersection(x)) {
-            const nearTrash = createTrashcan(x);
+            const nearTrash = createTrashcan(zoneSceneKey === 'PLAZA' && x === -40 ? -37 : x);
             nearSidewalkElementsGroup.add(nearTrash);
             additionalTrashCans.push(nearTrash);
             const farTrash = createTrashcan(x);
@@ -2682,11 +2694,10 @@ export const createZoneScene = (scene, zoneConfig, zoneOffset, zoneKey) => {
         buildings.forEach((buildingConfig) => {
             const { x, width, height, style, name } = buildingConfig;
             
-            // Create the building with the proper facadeDepth
-            const building = createBuildingFacade(
-                width, height, facadeDepth, 
-                style
-            );
+            const building = style === 'graveyard'
+                ? createBuildingFacade(width, height, facadeDepth, style)
+                : createSuburbanFacade(style, name, width, height, facadeDepth);
+            if (style === 'graveyard') addLandmarkTrim(building, style);
             building.position.set(x, 0, 0); // Z position handled by farBuildingsGroup
             building.rotation.y = Math.PI; // Face toward the front shops
             building.userData.buildingName = name;

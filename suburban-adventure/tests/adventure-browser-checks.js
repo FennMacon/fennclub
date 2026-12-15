@@ -35,6 +35,45 @@ export async function runAdventureChecks({ game, THREE, check, assert, frame, sc
     const previousDeveloperMode = adventure.getAdventureState().settings.developerMode;
     adventure.setAdventureSettings({ developerMode: true });
 
+    await runCheck('suburban facades face the pavement and leave every entrance accessible', async () => {
+        await exterior('suburban');
+        const state = game.getRuntimeState();
+        const {buildingPortals, exteriorCollisionRects} = state.streetElements;
+        const shops = buildingPortals.filter(p => p.building?.userData.footprint);
+        assert(shops.length === 14, 'Missing suburban frontage');
+        const bounds = [];
+        const furniture = [...state.streetElements.streetLamps,...state.streetElements.benches,...state.streetElements.trashcans];
+        for (const item of furniture) {
+            const box = new THREE.Box3();
+            for (const part of item.children) if (part.isMesh && part.name !== 'LampPool') box.expandByObject(part);
+            for (const npc of state.streetElements.npcs) {
+                const pos = npc.getWorldPosition(new THREE.Vector3());
+                assert(box.distanceToPoint(pos) > .35, npc.userData.name + ' overlaps sidewalk furniture');
+            }
+        }
+        for (const portal of shops) {
+            const {building, position, name, isFarBuilding} = portal;
+            const direction = isFarBuilding ? -1 : 1;
+            const normal = new THREE.Vector3(0,0,1).transformDirection(building.matrixWorld);
+            assert(normal.z * direction > .99, name + ' faces away from street');
+            const box = new THREE.Box3().setFromObject(building);
+            assert(!bounds.some(other => box.intersectsBox(other)), name + ' overlaps its neighbor');
+            bounds.push(box);
+            for (const item of furniture) {
+                const at = item.getWorldPosition(new THREE.Vector3());
+                assert(Math.abs(at.z-position.z)>5 || Math.abs(at.x-position.x)>=2.4, name + ' entrance obscured');
+            }
+            const from = {x:position.x, z:position.z + direction*4};
+            const end = traversal.resolveExteriorMovement(from, position, exteriorCollisionRects);
+            assert(Math.abs(end.z-position.z) < 1, name + ' has a blocked doorway');
+            state.camera.position.set(from.x,2,from.z);
+            face(state.camera,position);
+            const selected = npcs.checkBusStopProximity(state.camera,state.config,state.sceneKey,state.streetElements);
+            assert(selected?.object === portal, name + ' is not selectable from the pavement');
+            assert(building.children.some(child=>child.userData.windowPane), name + ' lacks night lighting');
+        }
+    });
+
     await runCheck('the same facing portal works at the full advertised 5.5-unit range', async () => {
         await exterior('suburban');
         const state = game.getRuntimeState();

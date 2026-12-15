@@ -234,7 +234,8 @@ export function buildWorld(scene, camera, CURRENT_SCENE, PLAZA_CONFIG, mapOverri
         if(streetElements.cityDistricts)for(const lot of streetElements.cityDistricts.plan.lots)
             rects.push({minX:lot.x-lot.width/2,maxX:lot.x+lot.width/2,minZ:lot.z-lot.depth/2,maxZ:lot.z+lot.depth/2});
         for(const portal of streetElements.buildingPortals||[])if(portal.building) {
-            const bounds=new THREE.Box3().setFromObject(portal.building);
+            const footprint=portal.building.userData.footprint;
+            const bounds=footprint?footprint.clone().applyMatrix4(portal.building.matrixWorld):new THREE.Box3().setFromObject(portal.building);
             if(!bounds.isEmpty())rects.push({minX:bounds.min.x,maxX:bounds.max.x,minZ:bounds.min.z,maxZ:bounds.max.z});
         }
         // The karaoke room is continuous with the street; retain its open front doorway.

@@ -126,7 +126,7 @@ export const createBuildingFacade = (width, height, depth, style, signText, sign
         const gateArchGeometry = new THREE.TorusGeometry(gateWidth / 2 - 0.4, 0.12, 8, 16, Math.PI);
         const gateArchMaterial = createWireframeMaterial(0x5A5A5A);
         const gateArch = new THREE.Mesh(gateArchGeometry, gateArchMaterial);
-        gateArch.rotation.x = Math.PI / 2;
+
         gateArch.position.set(0, 2.35, 0.15);
         gateGroup.add(gateArch);
         buildingGroup.add(gateGroup);
@@ -141,7 +141,7 @@ export const createBuildingFacade = (width, height, depth, style, signText, sign
             { x: width * 0.34, z: -halfDepth * 0.62 },
             { x: -width * 0.28, z: -halfDepth * 0.7 },
             { x: width * 0.12, z: -halfDepth * 0.68 },
-            { x: -width * 0.05, z: -halfDepth * 0.36 },
+            { x: -width * 0.20, z: -halfDepth * 0.25 },
             { x: width * 0.3, z: -halfDepth * 0.32 }
         ];
 

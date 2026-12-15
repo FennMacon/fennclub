@@ -1,3 +1,4 @@
+import {addLandmarkTrim} from './suburban-facades.js';
 import { createWoodlandTrail } from './trails.js';
 import { createClearingDetails } from './forest-clearing-details.js';
 import { sampleTrail } from './trail-layout.js';
@@ -247,6 +248,7 @@ export const createMansionCompound = (scene) => {
     mansion.position.set(zoneX - 20, 0, zoneZ);
     mansion.rotation.y = Math.PI / 2;
     mansion.name = "MansionHouse";
+    addLandmarkTrim(mansion, 'mansion');
     group.add(mansion);
     const walk = new THREE.Mesh(new THREE.PlaneGeometry(16, 5), mat(0x9a8d73));
     walk.rotation.x = -Math.PI / 2;
