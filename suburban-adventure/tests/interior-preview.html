@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neighborhood interiors</title>
+<style>
+body{margin:0;background:#191427;color:#fff;font:15px system-ui}
+nav{position:fixed;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+select,button{font:inherit;color:inherit;background:#241c36;border:1px solid #9cdacb;border-radius:6px;padding:10px}
+output{position:fixed;bottom:12px;left:12px;right:12px;max-width:34em;padding:12px;background:#181529eb;border-radius:6px;pointer-events:none;z-index:2}
+canvas{display:block;touch-action:none}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/","../adventure-state.js":"../adventure-state.js?v=b5fa2d434cfa","../adventure-story.js":"../adventure-story.js?v=b5fa2d434cfa","../animation.js":"../animation.js?v=b5fa2d434cfa","../bootstrap.js":"../bootstrap.js?v=b5fa2d434cfa","../buildings.js":"../buildings.js?v=b5fa2d434cfa","../buildings/brick-interior.js":"../buildings/brick-interior.js?v=b5fa2d434cfa","../buildings/church-interior.js":"../buildings/church-interior.js?v=b5fa2d434cfa","../buildings/city-fixtures.js":"../buildings/city-fixtures.js?v=b5fa2d434cfa","../buildings/city-food.js":"../buildings/city-food.js?v=b5fa2d434cfa","../buildings/city-music.js":"../buildings/city-music.js?v=b5fa2d434cfa","../buildings/city-retail.js":"../buildings/city-retail.js?v=b5fa2d434cfa","../buildings/city-rooms.js":"../buildings/city-rooms.js?v=b5fa2d434cfa","../buildings/city-workshops.js":"../buildings/city-workshops.js?v=b5fa2d434cfa","../buildings/cumbys-interior.js":"../buildings/cumbys-interior.js?v=b5fa2d434cfa","../buildings/floating-candles.js":"../buildings/floating-candles.js?v=b5fa2d434cfa","../buildings/graveyard-interior.js":"../buildings/graveyard-interior.js?v=b5fa2d434cfa","../buildings/hospital-interior.js":"../buildings/hospital-interior.js?v=b5fa2d434cfa","../buildings/house-interior.js":"../buildings/house-interior.js?v=b5fa2d434cfa","../buildings/industrial-interior.js":"../buildings/industrial-interior.js?v=b5fa2d434cfa","../buildings/interiors.js":"../buildings/interiors.js?v=b5fa2d434cfa","../buildings/mansion-interior.js":"../buildings/mansion-interior.js?v=b5fa2d434cfa","../buildings/mansion-layout.js":"../buildings/mansion-layout.js?v=b5fa2d434cfa","../buildings/modern-interior.js":"../buildings/modern-interior.js?v=b5fa2d434cfa","../buildings/neighborhood-rooms.js":"../buildings/neighborhood-rooms.js?v=b5fa2d434cfa","../buildings/plaza-rooms.js":"../buildings/plaza-rooms.js?v=b5fa2d434cfa","../buildings/room-kit.js":"../buildings/room-kit.js?v=b5fa2d434cfa","../buildings/shared.js":"../buildings/shared.js?v=b5fa2d434cfa","../buildings/shop-interior.js":"../buildings/shop-interior.js?v=b5fa2d434cfa","../buildings/town-hall-interior.js":"../buildings/town-hall-interior.js?v=b5fa2d434cfa","../content-loader.js":"../content-loader.js?v=b5fa2d434cfa","../content/dialogue-fallback.js":"../content/dialogue-fallback.js?v=b5fa2d434cfa","../controls.js":"../controls.js?v=b5fa2d434cfa","../dialogue.js":"../dialogue.js?v=b5fa2d434cfa","../fog.js":"../fog.js?v=b5fa2d434cfa","../interaction-targets.js":"../interaction-targets.js?v=b5fa2d434cfa","../landmark-audio.js":"../landmark-audio.js?v=b5fa2d434cfa","../main.js":"../main.js?v=b5fa2d434cfa","../mobile-controls.js":"../mobile-controls.js?v=b5fa2d434cfa","../music-library.js":"../music-library.js?v=b5fa2d434cfa","../nightsky.js":"../nightsky.js?v=b5fa2d434cfa","../npcs.js":"../npcs.js?v=b5fa2d434cfa","../phone-ui.js":"../phone-ui.js?v=b5fa2d434cfa","../renderer.js":"../renderer.js?v=b5fa2d434cfa","../roads.js":"../roads.js?v=b5fa2d434cfa","../scenes.js":"../scenes.js?v=b5fa2d434cfa","../skybox.js":"../skybox.js?v=b5fa2d434cfa","../storage.js":"../storage.js?v=b5fa2d434cfa","../story-activities.js":"../story-activities.js?v=b5fa2d434cfa","../story-ui.js":"../story-ui.js?v=b5fa2d434cfa","../utils.js":"../utils.js?v=b5fa2d434cfa","../vendor/three/addons/utils/BufferGeometryUtils.js":"../vendor/three/addons/utils/BufferGeometryUtils.js?v=b5fa2d434cfa","../vendor/three/three.module.js":"../vendor/three/three.module.js?v=b5fa2d434cfa","../world-runtime.js":"../world-runtime.js?v=b5fa2d434cfa","../world/building-material.js":"../world/building-material.js?v=b5fa2d434cfa","../world/carnival-builders.js":"../world/carnival-builders.js?v=b5fa2d434cfa","../world/carnival-midway-layout.js":"../world/carnival-midway-layout.js?v=b5fa2d434cfa","../world/carnival-midway.js":"../world/carnival-midway.js?v=b5fa2d434cfa","../world/carnival-motion.js":"../world/carnival-motion.js?v=b5fa2d434cfa","../world/carnival-rides.js":"../world/carnival-rides.js?v=b5fa2d434cfa","../world/city-districts.js":"../world/city-districts.js?v=b5fa2d434cfa","../world/city-layout.js":"../world/city-layout.js?v=b5fa2d434cfa","../world/city-road-layout.js":"../world/city-road-layout.js?v=b5fa2d434cfa","../world/city-roads.js":"../world/city-roads.js?v=b5fa2d434cfa","../world/city-signs.js":"../world/city-signs.js?v=b5fa2d434cfa","../world/city-venues.js":"../world/city-venues.js?v=b5fa2d434cfa","../world/config.js":"../world/config.js?v=b5fa2d434cfa","../world/constants.js":"../world/constants.js?v=b5fa2d434cfa","../world/detail-visibility.js":"../world/detail-visibility.js?v=b5fa2d434cfa","../world/ferris-layout.js":"../world/ferris-layout.js?v=b5fa2d434cfa","../world/ferris-wheel.js":"../world/ferris-wheel.js?v=b5fa2d434cfa","../world/fog-blending.js":"../world/fog-blending.js?v=b5fa2d434cfa","../world/forest-clearing-details.js":"../world/forest-clearing-details.js?v=b5fa2d434cfa","../world/landmarks.js":"../world/landmarks.js?v=b5fa2d434cfa","../world/navigation-cues.js":"../world/navigation-cues.js?v=b5fa2d434cfa","../world/navigation.js":"../world/navigation.js?v=b5fa2d434cfa","../world/pond-layout.js":"../world/pond-layout.js?v=b5fa2d434cfa","../world/quality.js":"../world/quality.js?v=b5fa2d434cfa","../world/resource-lifecycle.js":"../world/resource-lifecycle.js?v=b5fa2d434cfa","../world/ride-session.js":"../world/ride-session.js?v=b5fa2d434cfa","../world/road-surfaces.js":"../world/road-surfaces.js?v=b5fa2d434cfa","../world/side-stories.js":"../world/side-stories.js?v=b5fa2d434cfa","../world/store-names.js":"../world/store-names.js?v=b5fa2d434cfa","../world/streaming.js":"../world/streaming.js?v=b5fa2d434cfa","../world/suburban-atmosphere.js":"../world/suburban-atmosphere.js?v=b5fa2d434cfa","../world/suburban-effects.js":"../world/suburban-effects.js?v=b5fa2d434cfa","../world/suburban-road-layout.js":"../world/suburban-road-layout.js?v=b5fa2d434cfa","../world/suburban-roads.js":"../world/suburban-roads.js?v=b5fa2d434cfa","../world/suburban-sky.js":"../world/suburban-sky.js?v=b5fa2d434cfa","../world/teacups.js":"../world/teacups.js?v=b5fa2d434cfa","../world/traffic.js":"../world/traffic.js?v=b5fa2d434cfa","../world/trail-layout.js":"../world/trail-layout.js?v=b5fa2d434cfa","../world/trails.js":"../world/trails.js?v=b5fa2d434cfa","../world/transport.js":"../world/transport.js?v=b5fa2d434cfa","../world/traversal.js":"../world/traversal.js?v=b5fa2d434cfa","../world/tree-clearance.js":"../world/tree-clearance.js?v=b5fa2d434cfa","../world/wayfinding.js":"../world/wayfinding.js?v=b5fa2d434cfa","../world/zipper-motion.js":"../world/zipper-motion.js?v=b5fa2d434cfa","../world/zipper.js":"../world/zipper.js?v=b5fa2d434cfa","../world/zone-scene.js":"../world/zone-scene.js?v=b5fa2d434cfa"}}</script>
+<nav><select aria-label="Building"></select><button id="prev">‹ Back</button><button id="next">Next find ›</button><button id="door">Entrance</button></nav>
+<output>Loading interiors…</output>
+<script>
+addEventListener('error',e=>document.querySelector('output').textContent=e.message+' '+e.filename+' '+e.lineno);
+addEventListener('unhandledrejection',e=>document.querySelector('output').textContent=String(e.reason));
+</script>
+<script type="module">
+import * as T from 'three';
+import {cityVenues} from '../world/city-venues.js';
+import {buildWorld,disposeWorld} from '../world-runtime.js';
+import {SCENE_CONFIGS} from '../scenes.js';
+import {loadAllContent} from '../content-loader.js';
+import {initializeRenderer,initializePostProcessing,renderScene,handleResize} from '../renderer.js';
+await loadAllContent();
+const rooms={GROHOS:'Grohos',CLOTHING_STORE:'Hem & Haw',DRYCLEANER:'Cloud Nine',FLOWER_SHOP:'Wild Violet',
+    SHOP:'Juniper General',HOUSE:"June’s house",CHURCH:'Church',TOWNHALL:'Town Hall',HOSPITAL:'Hospital',
+    INDUSTRIAL:'Factory',MODERN:'Studio',BRICK:'Mill archive',GRAVEYARD:'Graveyard'};
+const select=document.querySelector('select'),caption=document.querySelector('output');
+const suburbs = Object.keys(rooms);
+for(const [type,name] of Object.entries(cityVenues))rooms[type.toUpperCase()]=name;
+for(const [label,keys] of [['Suburbs',suburbs],['Allston',Object.keys(rooms).filter(key=>!suburbs.includes(key))]]){
+    const group=document.createElement('optgroup');
+    group.label=label;
+    for(const key of keys)group.append(new Option(rooms[key],key));
+    select.append(group);
+}
+select.value='SUSHI';
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,innerWidth/innerHeight,.1,1000);
+initializeRenderer();
+initializePostProcessing();
+let world,index;
+function entrance(){
+    index=-1;
+    camera.position.set(0,2,20);
+    camera.lookAt(0,2,0);
+    caption.textContent=rooms[select.value]+' · '+world.interactiveItems.length+' finds · Drag to look around';
+}
+function load(){
+    if(world)disposeWorld(scene);
+    const key=select.value+'_INTERIOR';
+    world=buildWorld(scene,camera,key,SCENE_CONFIGS[key],suburbs.includes(select.value)?'suburban':'city');
+    entrance();
+}
+function inspect(step){
+    const items=world.interactiveItems;
+    index=(index<0&&step<0 ? items.length-1 : index+step+items.length)%items.length;
+    const obj=items[index],pos=obj.getWorldPosition(new T.Vector3());
+    for(let i=0;i<16;i++){
+        const a=i*Math.PI/8,x=pos.x+3.2*Math.sin(a),z=pos.z+3.2*Math.cos(a);
+        if(Math.abs(x)>24||Math.abs(z)>24||world.interiorCollisionRects.some(r=>
+            Math.abs(x-r.x)<r.width/2+.45&&Math.abs(z-r.z)<r.depth/2+.45))continue;
+        camera.position.set(x,Math.max(2.35,pos.y+1.25),z);
+        break;
+    }
+    camera.lookAt(pos);
+    caption.textContent=obj.userData.name+' · '+obj.userData.flavorText.join(' ');
+}
+select.onchange=load;
+document.querySelector('#prev').onclick=()=>inspect(-1);
+document.querySelector('#next').onclick=()=>inspect(1);
+document.querySelector('#door').onclick=entrance;
+load();
+const canvas=document.querySelector('canvas');
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{
+    if(!canvas.hasPointerCapture(e.pointerId))return;
+    camera.rotation.reorder('YXZ');
+    camera.rotation.y-=e.movementX*.005;
+    camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-e.movementY*.005,-1.5,1.5);
+};
+const clock=new T.Clock();
+function frame(){
+    world.interiorUpdate?.(Math.min(.1,clock.getDelta()));
+    renderScene(scene,camera);
+    requestAnimationFrame(frame);
+}
+frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();handleResize();});
+</script>
+</html>

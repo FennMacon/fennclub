@@ -8,3 +8,12 @@ Morgan: Call it what you will. The Puritans called it heresy, but the land remem
 Player: Hahaha ok man!
 Morgan: The forest protects those who respect its power. But beware the paths that lead deeper than you intend to go.
 Player: Alright, later!
+
+[REPEAT]
+Morgan: A timetable, an invitation, a stone plinth. Three notes left in the southeast clearings. The mansion piano remembers their order.
+Player: That's unusually specific of you.
+[NIGHT]
+Morgan: See the lights in the northeast woods? The piano in that house is waiting for three notes from the southeast clearings.
+[SOLVED]
+Morgan: So the house finally answered. Some rooms are larger on the inside of a recording.
+Player: I'm putting that on the tape.

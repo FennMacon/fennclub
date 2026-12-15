@@ -1,3 +1,5 @@
+import {createGrohos, createJuniper, createMillArchive, createStudio, createFactory} from './plaza-rooms.js';
+import {createParish, createCouncil, createParlor, createWard} from './neighborhood-rooms.js';
 import { createMansionInterior } from './mansion-interior.js';
 import { INTERIOR_TARGET_SIZE } from './shared.js';
 import { createCumbysInterior } from './cumbys-interior.js';
@@ -19,6 +21,7 @@ export const INTERIOR_REGISTRY = {
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
     GROHOS_INTERIOR: {
+        createSuburban: createGrohos,
         create: (scene) => createShopInterior(scene, 'pizza', 'Grohos Pizza', INTERIOR_TARGET_SIZE, INTERIOR_TARGET_SIZE),
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
@@ -39,34 +42,42 @@ export const INTERIOR_REGISTRY = {
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
     CHURCH_INTERIOR: {
+        createSuburban: createParish,
         create: (scene) => createChurchInterior(scene),
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
     TOWNHALL_INTERIOR: {
+        createSuburban: createCouncil,
         create: (scene) => createTownHallInterior(scene),
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
     HOUSE_INTERIOR: {
+        createSuburban: createParlor,
         create: (scene) => createHouseInterior(scene),
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
     HOSPITAL_INTERIOR: {
+        createSuburban: createWard,
         create: (scene) => createHospitalInterior(scene),
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
     MODERN_INTERIOR: {
+        createSuburban: createStudio,
         create: (scene) => createModernInterior(scene),
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
     BRICK_INTERIOR: {
+        createSuburban: createMillArchive,
         create: (scene) => createBrickInterior(scene),
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
     SHOP_INTERIOR: {
+        createSuburban: createJuniper,
         create: (scene) => createShopInterior(scene, 'shop', 'Shop', INTERIOR_TARGET_SIZE, INTERIOR_TARGET_SIZE),
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },
     INDUSTRIAL_INTERIOR: {
+        createSuburban: createFactory,
         create: (scene) => createIndustrialInterior(scene),
         dimensions: { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE }
     },

@@ -28,7 +28,9 @@ export const createConnectorRoads = (scene) => {
         lampGroup.add(housing);
         const light = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 4), createWireframeMaterial(0xFF8C00));
         light.position.set(2.0, 7.3, 0);
+        light.name = "StreetBulb";
         lampGroup.add(light);
+        lampGroup.userData.streetLamp = true;
         const pointLight = new THREE.PointLight(0xFF8C00, 0.8, 10);
         pointLight.position.copy(light.position);
         lampGroup.add(pointLight);

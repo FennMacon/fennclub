@@ -5,7 +5,7 @@ import { getAdventureState, subscribeAdventure, markAreaVisited, visitBusiness, 
 
 const reset = () => {
     resetAdventureProgress();
-    setAdventureSettings({ brightness: 1, textScale: 1, sensitivity: 1, developerMode: false, ambience: true });
+    setAdventureSettings({ brightness: 1, textScale: 1, sensitivity: 1, developerMode: false, ambience: true, graphicsQuality: 'auto' });
 };
 test('adventure discoveries persist without duplicate visits and returned snapshots cannot mutate progress', () => {
     reset();
@@ -56,7 +56,7 @@ test('journal validation rejects malformed entries, caps collection sizes and cl
     });
     assert.deepEqual(value.visited.suburban, [{ key: 'PLAZA', label: 'A' }]);
     assert.equal(value.discoveries.length, 0); assert.equal(value.businesses.length, 500);
-    assert.deepEqual(value.settings, { brightness: 1.6, textScale: 1, sensitivity: 1, developerMode: false, ambience: true });
+    assert.deepEqual(value.settings, { brightness: 1.6, textScale: 1, sensitivity: 1, developerMode: false, ambience: true, graphicsQuality: 'auto' });
     assert.deepEqual(value.story.setlist, ['Valid']); assert.equal(value.story.started, false);
 });
 test('checkpoint validation rejects unknown scenes, wrong maps, nonfinite and out of bounds positions', () => {

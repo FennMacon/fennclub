@@ -1,4 +1,4 @@
 === FLOWER_COUNTER ===
 NAME: Flower Counter
 
-The flower shop counter, full of blooms and vases.
+A row of cut stems in borrowed soda bottles. Tap the glass from left to right and you get the first five notes of the ice cream truck song.

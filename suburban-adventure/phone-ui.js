@@ -1,5 +1,6 @@
+import { bearing, destinations, mapPoint } from './world/wayfinding.js';
 import { getRecording, getRecordingURL, loadMusicCatalog } from './music-library.js';
-import { getAdventureState, subscribeAdventure, setAdventureSettings, resetAdventureProgress } from './adventure-state.js';
+import { getAdventureState, subscribeAdventure, setAdventureSettings } from './adventure-state.js';
 import { UNIFIED_MAP_ZONES, CITY_MAP_ZONES } from './scenes.js';
 import { getStoryModalOpen } from './story-ui.js';
 import { getCompilationGoal } from './adventure-story.js';
@@ -12,7 +13,73 @@ let phoneButton = null;
 let isPhoneOpen = false;
 let lastContentKey = '';
 let closeTimer;
-let previousFocus;
+let previousFocus, guide, destination;
+let replay = [];
+const shopLocations = new Map(), signals = new Map();
+
+function updateGuide() {
+    if (!guide) return;
+    guide.hidden = !destination || getPhoneOpenState() || getStoryModalOpen() || hasActiveConversation()
+        || debugInfo.interior || destination.map !== debugInfo.map;
+    if (guide.hidden) return;
+    const { distance, angle } = bearing(debugInfo.exteriorPosition || debugInfo.cameraPosition, destination, debugInfo.yaw || 0);
+    const arrow = guide.firstElementChild;
+    arrow.style.transform = 'rotate(' + angle + 'rad)';
+    arrow.textContent = distance < 4 ? '●' : '↑';
+    guide.lastElementChild.textContent = destination.name + (distance < 4 ? ' · Here' : ' · ' + Math.round(distance) + ' m');
+}
+
+function addMapControls(map, state) {
+    const grid = mapPanel.querySelector('[aria-current]')?.parentElement;
+    if (!grid) return;
+    const points = destinations(map, state, shopLocations.get(map), signals.get(map));
+    const mark = (point, className, label) => {
+        const marker = document.createElement('span');
+        marker.className = className;
+        marker.title = label;
+        marker.setAttribute('aria-hidden', 'true');
+        const { left, top } = mapPoint(point);
+        marker.style.left = left + '%';
+        marker.style.top = top + '%';
+        grid.parentElement.append(marker);
+        return marker;
+    };
+    const picker = document.createElement('select');
+    picker.setAttribute('aria-label', 'Guide me to');
+    picker.add(new Option('Choose a destination', ''));
+    let group;
+    points.forEach((point, index) => {
+        if (group?.label !== point.kind) {
+            group = document.createElement('optgroup');
+            group.label = point.kind; picker.append(group);
+        }
+        group.append(new Option(point.name, String(index)));
+        if (destination?.map === map && destination.name === point.name) picker.value = String(index);
+        mark(point, 'map-dot' + (point.kind === 'Transit' ? ' transit' : ''), point.name);
+    });
+    const player = mark(debugInfo.exteriorPosition || debugInfo.cameraPosition, 'map-player', 'You');
+    player.textContent = debugInfo.interior ? '●' : '▲';
+    player.style.transform = 'translate(-50%, -50%) rotate(' + (Math.PI + (debugInfo.yaw || 0)) + 'rad)';
+    const target = mark(destination || {x:0,z:0}, 'map-target', 'Destination');
+    const cancel = document.createElement('button');
+    cancel.textContent = 'Stop guiding';
+    const sync = () => {
+        target.hidden = cancel.hidden = destination?.map !== map;
+        if (!target.hidden) {
+            const { left, top } = mapPoint(destination);
+            target.style.left = left + '%'; target.style.top = top + '%';
+        }
+        updateGuide();
+    };
+    picker.onchange = () => { destination = points[picker.value]; sync(); };
+    cancel.onclick = () => { picker.value = ''; picker.onchange(); picker.focus(); };
+    const help = document.createElement('p');
+    help.className = 'phone-help';
+    help.textContent = (debugInfo.interior ? 'Showing the entrance.' : '▲ Your heading.') + ' Mint dots mark destinations. Gold squares mark transit. Choose a place for a compass arrow outdoors.';
+    grid.parentElement.after(help, picker, cancel);
+    sync();
+}
+
 let journal;
 let audioPlayer, nowPlaying;
 let selectedSong = null;
@@ -41,7 +108,8 @@ const applySettings = () => {
     document.documentElement.style.setProperty('--game-text-scale', settings.textScale);
     for (const input of settingsPanel?.querySelectorAll('[data-setting]') || []) {
         const key = input.dataset.setting;
-        if (input.type === 'checkbox') input.checked = settings[key];
+        if (input.tagName === 'SELECT') input.value = settings[key];
+        else if (input.type === 'checkbox') input.checked = settings[key];
         else {
             input.value = settings[key];
             settingsPanel.querySelector(`[data-setting-output="${key}"]`).textContent = `${Math.round(settings[key] * 100)}%`;
@@ -55,6 +123,8 @@ const showPhoneTab = (name, focus = false) => {
         tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1;
         if (selected && focus) tab.focus();
     }
+    const scrollArea = document.getElementById('phone-content');
+    if (scrollArea) scrollArea.scrollTop = 0;
     if (notesPanel) notesPanel.hidden = name !== 'journal';
     if (mapPanel) mapPanel.hidden = name !== 'map';
     if (journal) journal.hidden = name !== 'music';
@@ -64,7 +134,7 @@ const showPhoneTab = (name, focus = false) => {
 const renderAdventureContent = items => {
     if (!notesPanel || !mapPanel) return;
     const adventure = getAdventureState();
-    const key = JSON.stringify([adventure.visited, adventure.discoveries, adventure.businesses, adventure.story, adventure.mystery, adventure.souvenirs, items, debugInfo.map, debugInfo.district, debugInfo.districtName, debugInfo.scene]);
+    const key = JSON.stringify([adventure.visited, adventure.discoveries, adventure.businesses, adventure.story, adventure.mystery, adventure.souvenirs, items, debugInfo.exteriorPosition?.x, debugInfo.exteriorPosition?.z, debugInfo.yaw, debugInfo.interior, debugInfo.map, debugInfo.district, debugInfo.districtName, debugInfo.scene]);
     if (key === adventureContentKey) return;
     adventureContentKey = key;
     const { story } = adventure;
@@ -82,14 +152,15 @@ const renderAdventureContent = items => {
     html += '<h4>Found objects</h4>' + (items.length ? `<ul>${items.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul>` : '<p>Your keepsakes will appear here.</p>');
     notesPanel.innerHTML = html;
     const currentMap = debugInfo.map === 'city' ? 'city' : 'suburban';
-    mapPanel.innerHTML = `<h3>Neighborhood notebook</h3><p>You are in ${escapeHTML(debugInfo.districtName || mapLabel(currentMap))}. North is at the top. Places fill in as you explore.</p>` + ['suburban', 'city'].map(map => {
+    mapPanel.innerHTML = `<h3>Neighborhood notebook</h3><p>You are in ${escapeHTML(debugInfo.districtName || mapLabel(currentMap))}. North is at the top. Places fill in as you explore.</p>` + [currentMap, currentMap === 'city' ? 'suburban' : 'city'].map(map => {
         const visited = adventure.visited[map];
         const zones = map === 'city' ? CITY_MAP_ZONES : UNIFIED_MAP_ZONES;
-        return `<h4>${mapLabel(map)} <small>${visited.length}/9 areas visited</small></h4><ol class="discovery-map" aria-label="${mapLabel(map)} discovery map">${zones.map(zone => {
+        return `<h4>${mapLabel(map)} <small>${visited.length}/9 areas visited</small></h4><div class="map-frame"><ol class="discovery-map" aria-label="${mapLabel(map)} discovery map">${zones.map(zone => {
             const entry = visited.find(area => area.key === zone.key), current = map === currentMap && debugInfo.district === zone.key;
             return `<li class="${entry ? 'visited' : ''} ${current ? 'current-area' : ''}" aria-label="${entry?escapeHTML(entry.label):'Unexplored area'}" ${current ? 'aria-current="location"' : ''}><span>${entry ? escapeHTML(mapShortNames[zone.key]||entry.label) : 'Unknown'}</span>${current ? '<small>You are here</small>' : ''}</li>`;
-        }).join('')}</ol>`;
+        }).join('')}</ol></div>`;
     }).join('') + '<p>Bus stops connect the center neighborhoods. The subway links Allston and the suburbs. Find a stop to choose among places you have discovered.</p><button type="button" data-safe-return>Return to last safe spot</button><p class="phone-help">Keeps your discoveries and restores your last safe position.</p>';
+    addMapControls(currentMap, adventure);
 };
 
 const visibleFocusTargets = root => [...root.querySelectorAll('button, input, select, audio, [tabindex]')]
@@ -252,17 +323,18 @@ export const initializePhoneUI = (options = {}) => {
     });
     settingsPanel.innerHTML = `<h3>Make yourself comfortable</h3>
         ${[['brightness', 'Scene brightness', .7, 1.6], ['textScale', 'Text size', 1, 1.5], ['sensitivity', 'Look sensitivity', .5, 2]].map(([key, label, min, max]) => `<label class="phone-setting" for="setting-${key}"><span>${label}<output data-setting-output="${key}" for="setting-${key}"></output></span><input id="setting-${key}" data-setting="${key}" type="range" min="${min}" max="${max}" step=".05"></label>`).join('')}
+        <label>Graphics quality<select data-setting="graphicsQuality"><option value="auto">Automatic</option><option value="low">Low · performance</option><option value="high">High · detail</option></select></label>
         <label class="phone-check"><input type="checkbox" data-setting="ambience"> Landmark sounds</label>
         <p class="phone-help">Quiet, directional sounds help you find the carnival, pond, and subway.</p>
         <label class="phone-check"><input type="checkbox" data-setting="developerMode"> Free movement and map switching (testing)</label>
         <p class="phone-help">1–9 jumps between areas. Testing mode also enables T map changes and Q/E free movement.</p>
         <h4>Controls</h4><p>Keyboard: WASD or arrow keys to move, drag the scene to look, Shift to run, Space to interact, F for your phone. Escape closes a conversation or menu.</p>
-        <p>Touch: left stick to move, right stick to look, RUN to toggle running. The center button changes to TALK, INSPECT, ENTER, or TRAVEL when something is nearby.</p>
+        <p>Touch: left stick to move, right stick to look, RUN to toggle running. The center button changes to TALK, INSPECT, RIDE, ENTER, or TRAVEL when something is nearby.</p>
         <p>Music keeps playing when you close your phone. Use the Music tab to pause it.</p>
         <button type="button" data-safe-return>Return to last safe spot</button><p class="phone-help">Keeps your discoveries and restores your last safe position.</p>`;
     settingsPanel.addEventListener('input', event => {
         const input = event.target.closest('[data-setting]');
-        if (input) setAdventureSettings({ [input.dataset.setting]: input.type === 'checkbox' ? input.checked : Number(input.value) });
+        if (input) setAdventureSettings({ [input.dataset.setting]: input.type === 'checkbox' ? input.checked : input.tagName === 'SELECT' ? input.value : Number(input.value) });
     });
     settingsPanel.addEventListener('click', event => {
         if (event.target.closest('[data-safe-return]')) { togglePhone(); document.dispatchEvent(new Event('game-return-safe')); }
@@ -300,10 +372,7 @@ export const initializePhoneUI = (options = {}) => {
         nowPlaying.textContent = 'This recording could not play. Tap the song to retry.';
         syncPlaybackButtons();
     });
-    journal.addEventListener('click', async event => {
-        const button = event.target.closest('[data-song]');
-        if (!button) return;
-        const title = button.dataset.song;
+    const playTitle = async title => {
         if (!getUnlockedSongs().some(song => song.name === title)) return;
         const recording = getRecording(title);
         if (!recording) return;
@@ -320,6 +389,19 @@ export const initializePhoneUI = (options = {}) => {
             return;
         }
         if (selectedSong === title) syncPlayback();
+    };
+    audioPlayer.addEventListener('ended', () => {
+        if (replay.length) void playTitle(replay.shift());
+    });
+    journal.addEventListener('click', event => {
+        if (event.target.closest('[data-replay]')) {
+            replay = getAdventureState().story.setlist.slice();
+            selectedSong = null;
+            void playTitle(replay.shift());
+        } else if (event.target.closest('[data-song]')) {
+            replay = [];
+            void playTitle(event.target.closest('[data-song]').dataset.song);
+        }
     });
 
     // Custom scrollbar styling
@@ -394,7 +476,7 @@ export const initializePhoneUI = (options = {}) => {
         // Confirm reset action
         if (confirm('Reset discoveries, songs, visits and story progress? This cannot be undone. Your comfort settings will stay.')) {
             resetGameProgress();
-            resetAdventureProgress();
+            destination = null; replay = []; adventureContentKey = null;
             updatePhoneContent();
             // Remove focus to prevent space bar from triggering the button
             resetButton.blur();
@@ -509,6 +591,11 @@ export const initializePhoneUI = (options = {}) => {
     });
     
     document.body.appendChild(phoneButton);
+    guide = document.createElement('div');
+    guide.id = 'destination-guide'; guide.hidden = true;
+    guide.append(document.createElement('b'), document.createElement('span'));
+    document.body.append(guide);
+    document.addEventListener('game-modal-change', updateGuide);
     applySettings();
     subscribeAdventure(() => {
         applySettings();
@@ -547,13 +634,17 @@ const updatePhoneContent = () => {
         selectedSong = null;
         nowPlaying.textContent = 'Discover a song, then tap it to listen.';
     }
-    const key = JSON.stringify([songs.map(song => ({ ...song, recording: getRecording(song.name) })), items, debugInfo.scene]);
+    const {completed, setlist} = getAdventureState().story;
+    const key = JSON.stringify([completed, setlist, songs.map(song => ({ ...song, recording: getRecording(song.name) })), items, debugInfo.scene]);
     if (key === lastContentKey) return;
     lastContentKey = key;
     
     let html = '';
     
     html += '<p>Tap a discovered song to play it. Music keeps playing while you explore.</p>';
+    if (completed && setlist.length && setlist.every(id => getRecording(id) && songs.some(song => song.name === id))) {
+        html += '<button type="button" class="song-row" data-replay>▶ Replay your show</button><small>' + setlist.map(escapeHTML).join(' · ') + '</small>';
+    }
     html += '<h3>Discovered songs</h3>';
     // Songs Section
     html += '<div style="margin-bottom: 24px;">';
@@ -581,7 +672,18 @@ const updatePhoneContent = () => {
 
 // Update debug info in phone UI
 export const updatePhoneDebugInfo = (info) => {
+    if (!info.interior && info.portals && info.portals !== debugInfo.portals) {
+        signals.set(info.map, (info.interactiveItems || []).filter(item => item.userData.storyActivity === 'signal' || item.userData.rideId)
+            .map(item => {
+                const {name, contentId, rideId} = item.userData;
+                const {x, z} = item.getWorldPosition(item.position.clone());
+                return { id: rideId ? 'suburban:PLAZA:Carnival:' + name : contentId, name, position: {x,z} };
+            }));
+        shopLocations.set(info.map, info.portals.map(({name, position}) => ({name, position:{x:position.x,z:position.z}})));
+        adventureContentKey = null;
+    }
     debugInfo = { ...debugInfo, ...info };
+    updateGuide();
     // Only update content if phone is open (for performance)
     if (isPhoneOpen && phoneUI) {
         updatePhoneContent();
@@ -609,7 +711,7 @@ export const togglePhone = () => {
     
     if (isPhoneOpen) {
         loadMusicCatalog().then(updatePhoneContent).catch(() => { nowPlaying.textContent = 'Recordings unavailable. Reopen the phone to retry.'; });
-        previousFocus = document.activeElement;
+        previousFocus = document.activeElement === phoneButton ? null : document.activeElement;
         phoneTabs.querySelector('[aria-selected="true"]').focus();
         // Exit pointer lock to free the cursor
         if (document.pointerLockElement) {
@@ -635,7 +737,8 @@ export const togglePhone = () => {
         phoneUI.style.opacity = '0';
         
         // Use setTimeout to disable pointer events after animation
-        previousFocus?.focus();
+        if (previousFocus?.isConnected && !previousFocus.closest('button')) previousFocus.focus();
+        else document.activeElement?.blur();
         closeTimer = setTimeout(() => {
             if (!isPhoneOpen) phoneUI.style.pointerEvents = 'none';
         }, 300);

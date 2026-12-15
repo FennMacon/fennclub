@@ -1,3 +1,5 @@
+import {roomKit} from './buildings/room-kit.js';
+import {assignFlavor} from './buildings/shared.js';
 import { createWoodlandTrail } from './world/trails.js';
 import { POND_TRAILS } from './world/trail-layout.js';
 import { POND_CENTER, pondOutline } from './world/pond-layout.js';
@@ -968,6 +970,7 @@ export const createParkElements = (frontGroup) => {
     
     // Add central gazebo - moved back 20 units more, then forward 10 units
     const gazebo = createGazebo(0, -22);
+    gazebo.name = 'ParkGazebo';
     frontGroup.add(gazebo);
     parkElements.gazebo = gazebo;
     
@@ -1447,6 +1450,38 @@ export const createInteriorScene = (frontShopsGroup) => {
     frontShopsGroup.add(counterTop);
     interiorElements.counterTop = counterTop;
     
+    // The karaoke room opens straight onto the street. Use a separate group
+    // so collecting its discoveries never sweeps up neighboring businesses.
+    const details = new THREE.Group();
+    frontShopsGroup.add(details);
+    const k=roomKit(details,0xfb94b8,0x8fcbe6);
+    for(const side of [-1,1]){
+        const x=side*4.95;
+        k.box(x,1.42,-13.8,1.45,2.84,1.2);
+        for(const y of [.78,2.06])k.drum(x,y,-13.14,.55,.15,k.accent,.3,Math.PI/2,16);
+        for(let i=0;i<6;i++){
+            const cx=side*(3.77+i*.39);
+            k.box(cx,3.78,-14.58,.37,2.1,.24,i%2?k.accent:k.trim,.21);
+        }
+    }
+    for(let i=-5;i<=5;i++){
+        k.line(i,4.91,-9.25,i,4.39,-9.25);
+        k.drum(i,4.25,-9.25,.28,.31,i%2?k.cream:k.accent,.7);
+    }
+    for(const y of [1.96,2.92]){
+        k.box(-9.45,y,-7.5,.56,.1,9);
+        for(let i=0;i<14;i++){
+            const z=-11.4+i*.59,c=[k.trim,k.accent,k.mint,k.cream][i%4];
+            k.drum(-9.41,y+.29,z,.17,.48,c,.36);
+            k.drum(-9.41,y+.61,z,.08,.17,c,.45);
+        }
+    }
+    k.item('KARAOKE_BOOK',-3,.87,-3,.71,.14,.54);
+    k.item('KARAOKE_TIP',-7.86,1.79,-4,.39,.51,.39);
+    k.item('KARAOKE_NOTE',8.2,.86,-7.52,.52,.08,.37);
+    assignFlavor(signupSheet,'KARAOKE_SIGNUP');
+    k.finish();
+    interiorElements.interactiveItems=[...details.userData.interactiveItems,signupSheet];
     return interiorElements;
 };
 

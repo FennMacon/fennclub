@@ -48,7 +48,14 @@ export async function runAdventureChecks({ game, THREE, check, assert, frame, sc
         game.handleActionInput(); await frame();
         assert(game.getRuntimeState().config.IS_INTERIOR && game.getRuntimeState().config.name === portal.name, 'Advertised ENTER action did nothing');
         assert(adventure.getAdventureState().businesses.some(entry => entry.name === portal.name), 'Entered shop missing from journal');
+        adventure.setAdventureSettings({developerMode:false});
+        window.dispatchEvent(new Event('pagehide'));
+        const saved = adventure.getAdventureState().checkpoint;
+        assert(saved?.returnState && !saved.returnState.isFarBuilding && saved.returnState.yaw === undefined, 'Missing yaw must keep the default outward direction');
+        document.dispatchEvent(new Event('game-return-safe')); await frame();
         game.switchScene('PLAZA'); await frame();
+        assert(Math.cos(controls.yaw) < -.99, 'Restored front shop exit faced into the store');
+        adventure.setAdventureSettings({developerMode:true});
     });
 
     await runCheck('all nine Allston districts have reachable neighbors with contribution dialogue', async () => {
@@ -199,6 +206,7 @@ export async function runAdventureChecks({ game, THREE, check, assert, frame, sc
             for (let i = 0; i < 4; i++) begin.click();
             const state = adventure.getAdventureState();
             assert(state.story.completed && state.story.setlist.join('|') === choices.map(([id]) => id).join('|'), 'Chosen setlist was not preserved');
+            assert(game.getRuntimeState().scene.getObjectByName('PlazaEncore')?.visible, 'Show decorations missing');
             assert(state.souvenirs.some(item => item.id === 'plaza-show-tape') && dialogue.getUnlockedSongs().some(song => song.name === 'Plaza Finale'), 'The show did not award its tape and finale');
         } finally { closeMenus(); }
     });

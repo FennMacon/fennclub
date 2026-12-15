@@ -1,0 +1,188 @@
+=== BODEGA_INTERIOR ===
+Sal: If you see Dee Dee, tell her I fixed the bell.
+Player: What was wrong with it?
+Sal: Nothing. She wanted it to ring twice for the recording.
+[REPEAT]
+Sal: Hang on. I can make it do three.
+
+=== PHO_INTERIOR ===
+Lan: We stay open until the last amp goes back in the van.
+Player: How do you know when that is?
+Lan: The sidewalk stops buzzing and eight people come in at once.
+[REPEAT]
+Lan: Save me a seat at the plaza show.
+
+=== TATTOO_INTERIOR ===
+Kit: I draw the skyline from the train every morning.
+Player: Does it change much?
+Kit: Depends which side I sit on. Somebody got both arms done.
+[REPEAT]
+Kit: I'm still working on the trolley wires.
+
+=== VINYL_COFFEE_INTERIOR ===
+Fran: The grinder's on the same circuit as the decks.
+Player: Is that a problem?
+Fran: Only if you want to hear the end of side two at the right speed.
+[REPEAT]
+Fran: Try the slow version. I like it better.
+
+=== DIVE_BAR_INTERIOR ===
+Val: See that pool table? It's level for the first time since 1986.
+Player: What happened?
+Val: We finally found the right thickness of beer coaster.
+[REPEAT]
+Val: Don't touch the leg by the wall.
+
+=== RECORD_STORE_INTERIOR ===
+Dom: I bought back my first record this morning.
+Player: You made it?
+Dom: I sold it for rent. My name's still on the label in silver pen.
+[REPEAT]
+Dom: It's going home with me tonight.
+
+=== LAUNDROMAT_INTERIOR ===
+Pat: The drummer upstairs uses the spin cycle as a metronome.
+Player: Does it keep good time?
+Pat: Until someone washes a rug. Then it's jazz.
+[REPEAT]
+Pat: That comforter's about to hit the bridge.
+
+=== CORNER_CAFE_INTERIOR ===
+Roz: The kettle sings the first note of my audition piece.
+Player: What are you auditioning for?
+Roz: Choir. I've been practicing here since May. The regulars know the alto part.
+[REPEAT]
+Roz: Come in on the second whistle.
+
+=== BOOKSHOP_INTERIOR ===
+Sid: I put all the books with forgotten letters on one shelf.
+Player: Do people come back for them?
+Sid: Sometimes. One guy came back for an apology he wrote in 1994.
+[REPEAT]
+Sid: The letters are free if they're yours.
+
+=== ARCADE_BAR_INTERIOR ===
+Jo: Somebody keeps signing the high score table BUS.
+Player: Is that a band?
+Jo: It's the night driver. She gets twelve minutes between runs.
+[REPEAT]
+Jo: She's got another quarter lined up.
+
+=== SUSHI_INTERIOR ===
+Ren: The blue plate's been around six times.
+Player: Does nobody want it?
+Ren: It's carrying a note for the person across the room. They're working up the nerve.
+[REPEAT]
+Ren: Seven laps. They waved.
+
+=== VINTAGE_INTERIOR ===
+Bo: This jacket has been through here four times.
+Player: Bad fit?
+Bo: Great fit. Everybody buys it for their first gig and brings it back for the next kid.
+[REPEAT]
+Bo: Keep the patch on the shoulder.
+
+=== BUBBLE_TEA_INTERIOR ===
+Min: I made a drink the exact color of the sky at the last train.
+Player: What does it taste like?
+Min: Plum, a little salt, and the relief of getting a seat.
+[REPEAT]
+Min: It's darker on rainy nights.
+
+=== SMOKE_SHOP_INTERIOR ===
+Ash: My sister blows the glass. I do the window display.
+Player: What's the theme this week?
+Ash: Things that look like planets if you squint.
+[REPEAT]
+Ash: Saturn's the one with the chip.
+
+=== APARTMENT_INTERIOR ===
+Tess: We got the couch up two flights before we measured the door.
+Player: How'd it get in here?
+Tess: Through the window. The neighbors applauded from both porches.
+[REPEAT]
+Tess: It's staying when we move.
+
+=== GARDEN_INTERIOR ===
+Fern: Half these plants came off the curb on moving day.
+Player: People just left them?
+Fern: With little notes. I keep the notes so they remember their names.
+[REPEAT]
+Fern: The fern is also named Fern.
+
+=== HARDWARE_INTERIOR ===
+Wes: People keep asking for the screws that stop a floor from singing.
+Player: Do you have them?
+Wes: Sure. I also know which boards to leave alone.
+[REPEAT]
+Wes: Third step from the top is an E.
+
+=== PHARMACY_INTERIOR ===
+Uma: Luis used to fix amps upstairs. Some days the shelves still rattle.
+Player: Is he playing tonight?
+Uma: Listen for the little bottles. They always know first.
+[REPEAT]
+Uma: There they go again.
+
+=== REHEARSAL_INTERIOR ===
+Paz: The next room keeps answering our bass line.
+Player: Are you playing together?
+Paz: We've never met. We leave chord changes under the door.
+[REPEAT]
+Paz: They just asked for a key change.
+
+=== MUSIC_CLUB_INTERIOR ===
+Lou: We leave one mic on after everybody goes home.
+Player: What does it pick up?
+Lou: The floor settling. Sometimes it sounds like one more round of applause.
+[REPEAT]
+Lou: You can hear it best by the desk.
+
+=== BAKERY_INTERIOR ===
+Bev: The first batch goes to the people coming off night shift.
+Player: What's left for the morning crowd?
+Bev: The second batch. They think we're getting up early for them.
+[REPEAT]
+Bev: You just missed the train crew.
+
+=== PARCEL_INTERIOR ===
+Cam: This one's addressed to the band above the old place.
+Player: Which old place?
+Cam: That's the problem. I've got three guesses and two of them moved.
+[REPEAT]
+Cam: Maybe I'll just take it to the show.
+
+=== AUTO_INTERIOR ===
+Ray: I know that van by the squeal it makes turning left.
+Player: Can you fix it?
+Ray: Already did. The band came back asking if I'd recorded it first.
+[REPEAT]
+Ray: They used it to start every set.
+
+=== BIKE_INTERIOR ===
+Cal: A courier asked me to tune all six bells on her route.
+Player: Six bikes?
+Cal: One bike. She's got a song for every intersection.
+[REPEAT]
+Cal: She saves the low one for the bridge.
+
+=== DUMPLINGS_INTERIOR ===
+Mei: We fold the last one differently every night.
+Player: Who gets it?
+Mei: Whoever washes the steamer baskets. Tonight that's me.
+[REPEAT]
+Mei: I'm making a little fish.
+
+=== SANDWICH_INTERIOR ===
+Vy: We bake just before the bands load out.
+Player: That explains the line.
+Vy: You can smell the bread from the loading dock. Saves us a fortune on signs.
+[REPEAT]
+Vy: Listen for the crust cracking.
+
+=== KITCHEN_INTERIOR ===
+Han: Jin left the radio here. It only gets one station now.
+Player: Which station?
+Han: The dishwasher, apparently. Every time it runs we get a new beat.
+[REPEAT]
+Han: Wait for the rinse cycle.

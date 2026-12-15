@@ -144,7 +144,7 @@ test('content loads concurrently, diagnoses missing files, and awards persistent
     };
     try {
         await loadAllContent();
-        assert.equal(peak, 33);
+        assert.equal(peak, 38);
         assert.equal(warnings.length, 1);
         assert.ok(getConversation('Jake', 'PLAZA').dialogue.length); // embedded fallback
         resetGameProgress();
@@ -160,11 +160,11 @@ test('content loads concurrently, diagnoses missing files, and awards persistent
     } finally { globalThis.fetch = previousFetch; console.warn = previousWarn; }
 });
 test('every authored dialogue location exists and every block has lines', async () => {
-    const { SCENE_CONFIGS } = await import('../scenes.js');
+    const { SCENE_CONFIGS, CITY_MAP_ZONES } = await import('../scenes.js');
     for (const name of await readdir(new URL('../content/dialogue/', import.meta.url))) {
         const data = parseDialogueFile(await readFile(new URL('../content/dialogue/' + name, import.meta.url), 'utf8'));
         for (const [scene, block] of Object.entries(data)) {
-            assert.ok(SCENE_CONFIGS[scene], `${name}: unknown scene ${scene}`);
+            assert.ok(SCENE_CONFIGS[scene] || (name === 'Allston.txt' && CITY_MAP_ZONES.some(zone=>zone.key===scene)), `${name}: unknown scene ${scene}`);
             assert.ok(block.dialogue.length, `${name}: empty ${scene}`);
         }
     }

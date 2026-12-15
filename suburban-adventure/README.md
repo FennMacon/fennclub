@@ -14,12 +14,22 @@ Open http://127.0.0.1:8765. Alternatively, run `python3 -m http.server 8765 --bi
 
 ## Controls
 
-- Desktop: WASD/arrows move, mouse drag looks, Shift runs, Space interacts, F opens the phone, Escape closes it or ends a conversation. Q/E adjust camera height.
-- Touch devices: left stick moves, right stick looks, RUN above the right stick toggles running. The center button changes to TALK, INSPECT, ENTER, EXIT, TRAVEL, or CONTINUE. Each control tracks its own finger. The × button ends a conversation.
+- Desktop: WASD/arrows move, mouse drag looks, Shift runs, Space interacts, F opens the phone, Escape closes it or ends a conversation. In testing mode Q/E adjust camera height.
+- Touch devices: left stick moves, right stick looks, RUN above the right stick toggles running. The center button changes to TALK, INSPECT, RIDE, ENTER, EXIT, TRAVEL, or CONTINUE. Each control tracks its own finger. The × button ends a conversation.
 - The phone has Journal, Map, Music, and Settings tabs. It pauses movement and gameplay actions. It contains discoveries, exploration hints, and a soundtrack player. Tap an unlocked song to play or pause it. `music/catalog.json` maps the original dialogue titles to recordings; the original recording pairs are retained and new story rewards share recordings from the same library. The unrestricted dropdown has been removed. Playback continues through phone closure and travel.
 
 
-## Playing the new story
+## Exploring the neighborhood
+
+Open **Phone → Map** and scroll to **Choose a destination**. Your marker shows position and heading. Selecting a discovered place adds a compass arrow and straight-line distance outdoors. Choose **Stop guiding** to clear it. The raised green T marks the subway on both maps.
+
+At any of the eight carnival entrances, interact and choose **Board ride**. Drag to look around. Each trip lasts 20 seconds. Use **Leave ride**, Space or Escape to return early. The Zipper view follows full flips. The Ferris wheel and carousel offer gentler motion.
+
+Look for a radio beside the pond and a strange clock near the Allston subway. Both mysteries save clues in the journal. After the farewell show, revisit the plaza and choose **Phone → Music → Replay your show** to hear the full tracks in order.
+
+Suburban streetlights and storefronts warm up at dusk. Morning mist and two passing showers follow the ten-minute day. **Phone → Settings → Graphics quality** defaults to Automatic. Low draws the scene at 70% resolution on each axis with half as many raindrops and keeps the interface at full size. Keyboard, mouse and touch controls can be used together.
+
+## Playing the story
 
 Meet Maya on the main plaza sidewalk. Gather any three different contributions by finishing conversations around the suburbs and Allston. The city has nine new neighbors, one in each district. At the cassette deck on the karaoke stage, choose three contributions in order and play the farewell show. The finale and setlist are saved; returning conversations acknowledge what happened. No timer or exhaustive collection is required. Existing unlocked recordings count toward the compilation.
 

@@ -1,6 +1,7 @@
 import { createWoodlandTrail } from './trails.js';
 import { createClearingDetails } from './forest-clearing-details.js';
 import { sampleTrail } from './trail-layout.js';
+import { installBoarding, updateRide } from './ride-session.js';
 import { createFerrisWheel } from './ferris-wheel.js';
 import { createTeacups } from './teacups.js';
 import { createCarnivalMidway } from './carnival-midway.js';
@@ -189,30 +190,28 @@ export const createCarnival = (scene) => {
     const group = new THREE.Group();
     group.name = "Carnival";
     const { x: cx, z: cz } = CARNIVAL_CONFIG;
-    const mat = (c, o = 1) => createWireframeMaterial(c, o);
     const interactiveItems = [];
 
     const ferris = createFerrisWheel(cx, cz);
     group.add(ferris.group);
+    interactiveItems.push(installBoarding(ferris, "CARNIVAL_FERRIS"));
 
     const zipper = createZipper(cx + 55, cz + 45);
     zipper.group.rotation.y = Math.PI;
     group.add(zipper.group);
+    interactiveItems.push(installBoarding(zipper, "CARNIVAL_ZIPPER"));
 
     const addedRides = CARNIVAL_ADDITIONS.map(spec => {
         const ride = createCarnivalRide(spec, cx, cz);
-        const content = getFlavorContent(spec.contentId);
-        ride.entrance.userData = { isInteractive: true, name: content.name, flavorText: content.flavorText };
+
         group.add(ride.group);
-        interactiveItems.push(ride.entrance);
+        interactiveItems.push(installBoarding(ride, spec.contentId));
         return ride;
     });
 
     const teacups = createTeacups(cx, cz);
-    const teacupContent = getFlavorContent('CARNIVAL_TEACUPS');
-    teacups.entrance.userData = { isInteractive: true, name: teacupContent.name, flavorText: teacupContent.flavorText };
     group.add(teacups.group);
-    interactiveItems.push(teacups.entrance);
+    interactiveItems.push(installBoarding(teacups, "CARNIVAL_TEACUPS"));
 
     const midway = createCarnivalMidway(cx, cz);
     group.add(midway.group);
@@ -224,6 +223,7 @@ export const createCarnival = (scene) => {
         addedRides.forEach(ride => ride.update(deltaTime));
         teacups.update(deltaTime);
         zipper.update(deltaTime);
+        updateRide(group, deltaTime);
     };
 
     scene.add(group);
@@ -377,26 +377,36 @@ export const createSubwayStop = (x, z) => {
         subwayGroup.add(pillar);
     }
 
-    // T sign pole
-    const signPoleGeometry = new THREE.BoxGeometry(0.15, 2.5, 0.15, 2, 5, 2);
-    const signPoleMaterial = createWireframeMaterial(0x333333);
-    const signPole = new THREE.Mesh(signPoleGeometry, signPoleMaterial);
-    signPole.position.set(2.2, 1.25, 0);
-    subwayGroup.add(signPole);
-
-    // T logo circle (Green Line)
-    const tLogoGeometry = new THREE.CircleGeometry(0.5, 12);
-    const tLogoMaterial = createWireframeMaterial(0x00843d, 0.9);
-    const tLogo = new THREE.Mesh(tLogoGeometry, tLogoMaterial);
-    tLogo.position.set(2.2, 2.5, 0.08);
-    subwayGroup.add(tLogo);
-
-    // Station name sign - "Allston"
-    const signGeometry = new THREE.BoxGeometry(1.2, 0.5, 0.08, 2, 2, 1);
-    const signMaterial = createWireframeMaterial(0x000000, 0.9);
-    const sign = new THREE.Mesh(signGeometry, signMaterial);
-    sign.position.set(2.2, 3.2, 0.08);
-    subwayGroup.add(sign);
+    // A raised four-sided roundel is visible from the road and river approaches.
+    const mint = new THREE.MeshBasicMaterial({ color: 0xb3ffe1 });
+    const ink = new THREE.MeshBasicMaterial({ color: 0x062222 });
+    const green = new THREE.MeshBasicMaterial({ color: 0x00af72 });
+    const mast = new THREE.Mesh(new THREE.BoxGeometry(.25, 2.5, .25), green);
+    mast.position.y = 4.5;
+    subwayGroup.add(mast);
+    for (const side of [-1, 1]) {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(4.6, .2, .14), green);
+        band.position.set(0, 3.2, side * 1.27);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(4.5, .05, .1), mint);
+        strip.position.set(0, 3.06, side * 1.26);
+        subwayGroup.add(band, strip);
+    }
+    for (let i = 0; i < 4; i++) {
+        const face = new THREE.Group();
+        face.name = 'SubwayRoundel';
+        face.position.y = 6;
+        face.rotation.y = Math.PI * i / 2;
+        const rim = new THREE.Mesh(new THREE.CircleGeometry(1.18, 24), green);
+        rim.position.z = 1.18;
+        const disk = new THREE.Mesh(new THREE.CircleGeometry(1.06, 24), mint);
+        disk.position.z = 1.21;
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(1.42, .32, .07), ink);
+        cap.position.set(0, .48, 1.27);
+        const stem = new THREE.Mesh(new THREE.BoxGeometry(.34, 1, .07), ink);
+        stem.position.set(0, -.18, 1.27);
+        face.add(rim, disk, cap, stem);
+        subwayGroup.add(face);
+    }
 
     // Stairs going down
     const stepGeometry = new THREE.BoxGeometry(2.5, 0.25, 1.2, 2, 1, 2);

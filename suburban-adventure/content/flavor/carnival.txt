@@ -82,3 +82,13 @@ Two wooden lanes lead to rings of bright targets. The polished ramps remember th
 NAME: Twilight Teacups
 
 Six pastel cups circle a teapot under warm bulbs. Each has a handwheel for adding your own spin, and a gap in the bowl where you climb inside. Even empty, they never quite agree on which way to turn.
+
+=== CARNIVAL_FERRIS ===
+NAME: Ferris Wheel
+
+The bucket rocks a little as you step up. From the top you can trace the whole midway by the strings of lights.
+
+=== CARNIVAL_ZIPPER ===
+NAME: Zipper
+
+A latch clicks shut. Your cage travels around the rim as the whole machine turns end over end. Somewhere overhead, someone loses a handful of change.

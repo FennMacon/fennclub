@@ -1,3 +1,4 @@
+import {offerRide,isRiding,leaveRide} from './world/ride-session.js';
 import {beginLandmarkAudio,updateLandmarkAudio} from './landmark-audio.js';
 import {getAdventureState,subscribeAdventure,markAreaVisited,visitBusiness,saveCheckpoint,addContribution,startCompilation} from './adventure-state.js';
 import {getAreaInfo,getTravelPosition,findSafeArrival} from './world/navigation.js';
@@ -27,7 +28,7 @@ import { hasActiveConversation,getUnlockedSongs } from './dialogue.js';
 import { initializeControls, updateCameraPosition, isMobile } from './controls.js';
 import { initializeMobileControls, updateMobileActionButton } from './mobile-controls.js';
 import { initializeRenderer, initializePostProcessing, handleResize } from './renderer.js';
-import { createAnimationLoop } from './animation.js';
+import { createAnimationLoop, getDayProgress } from './animation.js';
 import { initializePhoneUI, initializePhoneKeyboard, updatePhoneDebugInfo } from './phone-ui.js';
 
 // =====================================================
@@ -43,7 +44,10 @@ const INTERIOR_CAMERA_Z = Math.max(0, INTERIOR_HALF_SIZE - INTERIOR_CAMERA_OFFSE
 // RUNTIME STATISTICS
 // =====================================================
 let adventureSnapshot=getAdventureState();
-subscribeAdventure(state=>{adventureSnapshot=state;});
+subscribeAdventure(state => {
+    adventureSnapshot = state;
+    if (scene.userData.showDecor) scene.userData.showDecor.visible = state.story.completed;
+});
 let lastDebugUpdate = 0;
 let lastCheckpointAt = 0;
 let runtimePersistenceEnabled = true;
@@ -87,6 +91,7 @@ const updateDebugInfo = (camera, controls) => {
     );
     debugInfo.cameraSpeed = deltaTime > 0 ? (distance / deltaTime).toFixed(2) : 0;
 
+    for (const {hands,side} of scene.userData.clockHands || []) hands.rotation.z = side * now / 1000;
     streetElements.navigationUpdate?.(camera);
     updateLandmarkAudio(camera,getCurrentMap(),adventureSnapshot.settings.ambience&&!PLAZA_CONFIG.IS_INTERIOR&&!hasActiveConversation()&&!document.getElementById('startup'));
     if(!PLAZA_CONFIG.IS_INTERIOR) {
@@ -101,6 +106,9 @@ const updateDebugInfo = (camera, controls) => {
     }
     // Update phone UI with debug info
     updatePhoneDebugInfo({
+        yaw, portals: streetElements.buildingPortals, interactiveItems: streetElements.interactiveItems,
+        exteriorPosition: PLAZA_CONFIG.IS_INTERIOR ? readPosition('buildingPortalPosition') : camera.position,
+        interior: !!PLAZA_CONFIG.IS_INTERIOR,
         map:getCurrentMap(),district:currentArea?.key,districtName:currentArea?.name,
         scene: PLAZA_CONFIG.IS_INTERIOR ? PLAZA_CONFIG.name : (getCurrentMap() === 'city' ? 'Allston' : 'Suburbs'),
         time: new Date().toLocaleTimeString(),
@@ -279,6 +287,7 @@ Object.assign(streetElements, buildWorld(scene, camera, CURRENT_SCENE, PLAZA_CON
 if(resumeCheckpoint)sanitizeCameraArrival();
 
 const rebuildWorld = () => {
+    leaveRide();
     resetControls();
     resetMobileControls();
     resetNPCInteraction();
@@ -296,14 +305,14 @@ function sanitizeCameraArrival() {
     if(safe)camera.position.set(safe.x,2,safe.z);
 }
 function checkpointCurrentPosition() {
-    if(!runtimePersistenceEnabled)return false;
+    if(!runtimePersistenceEnabled || isRiding())return false;
     if(adventureSnapshot.settings.developerMode)return false;
     if(!PLAZA_CONFIG.IS_INTERIOR&&!safeExteriorPosition(camera.position,streetElements.exteriorCollisionRects))return false;
     const bounds=streetElements.interiorBounds;
     if(bounds&&(camera.position.x<bounds.minX||camera.position.x>bounds.maxX||camera.position.z<bounds.minZ||camera.position.z>bounds.maxZ))return false;
     if((streetElements.interiorCollisionRects||[]).some(r=>Math.abs(camera.position.x-r.x)<r.width/2+.5&&Math.abs(camera.position.z-r.z)<r.depth/2+.5))return false;
     const returnPosition=readPosition('buildingPortalPosition');
-    const returnState=PLAZA_CONFIG.IS_INTERIOR&&returnPosition?{sceneKey:storage.getItem('previousExteriorScene'),position:returnPosition,yaw:Number(storage.getItem('buildingReturnYaw')||0),isFarBuilding:storage.getItem('isFarBuilding')==='true'}:undefined;
+    const returnState=PLAZA_CONFIG.IS_INTERIOR&&returnPosition?{sceneKey:storage.getItem('previousExteriorScene'),position:returnPosition,yaw:storage.getItem('buildingReturnYaw') === null ? undefined : Number(storage.getItem('buildingReturnYaw')),isFarBuilding:storage.getItem('isFarBuilding')==='true'}:undefined;
     return saveCheckpoint({map:getCurrentMap(),sceneKey:CURRENT_SCENE,position:{x:camera.position.x,y:camera.position.y,z:camera.position.z},yaw,pitch,storeName:PLAZA_CONFIG.IS_INTERIOR?PLAZA_CONFIG.name:undefined,returnState});
 }
 function restoreCheckpointExit(checkpoint) {
@@ -313,7 +322,7 @@ function restoreCheckpointExit(checkpoint) {
         storage.setItem('previousExteriorScene',returnState?.sceneKey||(checkpoint.map==='city'?'CITY_PLAZA':'PLAZA'));
         if(returnState) {
             storage.setItem('buildingPortalPosition',JSON.stringify(returnState.position));
-            storage.setItem('buildingReturnYaw',String(returnState.yaw||0));
+            if (Number.isFinite(returnState.yaw)) storage.setItem('buildingReturnYaw',String(returnState.yaw));
             storage.setItem('isFarBuilding',returnState.isFarBuilding?'true':'false');
         }
         if(checkpoint.storeName) { storage.setItem('activeStoreName',checkpoint.storeName);storage.setItem('activeStoreScene',checkpoint.sceneKey); }
@@ -351,7 +360,8 @@ export const handleActionInput = () => {
     if(document.getElementById('startup')||getPhoneOpenState()||getStoryModalOpen())return;
     if(hasActiveConversation()) { handleInteractionInput(CURRENT_SCENE);return; }
     checkBusStopProximity(camera,PLAZA_CONFIG,CURRENT_SCENE,streetElements);
-    if(handleInteractionInput(CURRENT_SCENE))return;
+    if(offerRide(getSelectedInteraction()?.object,camera,resetNPCInteraction))return;
+    if(handleInteractionInput(CURRENT_SCENE,getDayProgress()))return;
     const target=getSelectedInteraction();
     if(!target)return;
     if(target.type==='portal') {
@@ -464,6 +474,18 @@ window.addEventListener('resize', () => {
 // =====================================================
 // ANIMATION LOOP (Using new module)
 // =====================================================
+// Static targets need no new search every frame when the player stands still.
+// Actions always resolve immediately, even between these idle refreshes.
+const lastPromptPosition = new THREE.Vector3(Infinity,0,0);
+let lastPromptYaw, lastPromptPitch, lastPromptAt = -Infinity;
+function updateNearbyPrompt() {
+    if (isRiding()) return;
+    const now = performance.now();
+    if (now-lastPromptAt < 200 && lastPromptPosition.equals(camera.position) && lastPromptYaw === yaw && lastPromptPitch === pitch) return;
+    lastPromptPosition.copy(camera.position);
+    lastPromptAt=now; lastPromptYaw=yaw; lastPromptPitch=pitch;
+    checkBusStopProximity(camera, PLAZA_CONFIG, CURRENT_SCENE, streetElements);
+}
 const animate = createAnimationLoop(
     scene,
     camera,
@@ -473,10 +495,10 @@ const animate = createAnimationLoop(
     postScene,
     postCamera,
     streetElements,
-    (deltaTime) => updateCameraPosition(camera, PLAZA_CONFIG, streetElements, deltaTime),
+    (deltaTime) => !isRiding() && updateCameraPosition(camera, PLAZA_CONFIG, streetElements, deltaTime),
     () => {},
     () => {},
-    () => checkBusStopProximity(camera, PLAZA_CONFIG, CURRENT_SCENE, streetElements),
+    updateNearbyPrompt,
     () => {
         // Update mobile action button based on context
         if (!isMobile) return;

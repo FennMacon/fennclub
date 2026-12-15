@@ -44,7 +44,7 @@ export function createCarnivalRide(spec, cx = 0, cz = 0) {
         const pendulum = new THREE.Group(); pendulum.position.y = pivotY; group.add(pendulum);
         for (const z of [-2.2, 2.2]) beam(pendulum, [0, 0, z], [0, -length, z], 0.12, gold);
         const boat = new THREE.Group(); boat.position.y = -length; pendulum.add(boat);
-        for (let i = 0; i < 10; i++) { const x = (i - 4.5) * 0.9, y = x*x*0.065; box(boat, [0.86, 0.5, 3], [x, y-0.3, 0], paint[i%4]); for (const z of [-1.5, 1.5]) { beam(boat, [x-0.43, y+0.45, z], [x+0.43, y+0.45, z], 0.05, gold); } const row=seat(boat, [x, y, 0], paint[i%4], 2.5); row.rotation.y = i<5 ? Math.PI/2 : -Math.PI/2; }
+        for (let i = 0; i < 10; i++) { const x = (i - 4.5) * 0.9, y = x*x*0.065; box(boat, [0.86, 0.5, 3], [x, y-0.3, 0], paint[i%4]); for (const z of [-1.5, 1.5]) { beam(boat, [x-0.43, y+0.45, z], [x+0.43, y+0.45, z], 0.05, gold); } const row=seat(boat, [x, y, 0], paint[i%4], 2.5); if (i === 0) row.name = "FurySeat"; row.rotation.y = i<5 ? Math.PI/2 : -Math.PI/2; }
         for (let i = 0; i < 20; i++) {
             const x = (i - 9.5) * 0.46;
             for (const z of [-1.55, 1.55]) {
@@ -62,8 +62,8 @@ export function createCarnivalRide(spec, cx = 0, cz = 0) {
         ring(rotor, radius, 0); ring(rotor, radius-0.7, 0); lights(rotor, radius, 0.15);
         const sections = free ? 12 : 10;
         for (let i=0;i<sections;i++) { const a=i*Math.PI*2/sections; beam(rotor,[0,0,0],[Math.cos(a)*radius,0,Math.sin(a)*radius],0.09); const pod=new THREE.Group(); pod.position.set(Math.cos(a)*(radius-0.35),0,Math.sin(a)*(radius-0.35)); pod.rotation.y=Math.PI/2-a; rotor.add(pod);
-            if (free) { for (const x of [-0.36,0.36]) { const chair=seat(pod,[x,0.1,0],paint[i%4]); for(const side of [-1,1]) beam(chair,[side*0.23,0.7,-0.25],[side*0.23,0.3,0.2],0.045,gold); } }
-            else { for(const direction of [-1,1]) { const bench=seat(pod,[0,0.1,direction*0.55],paint[i%4],1.4); bench.rotation.y=direction===1?Math.PI:0; } }
+            if (free) { for (const x of [-0.36,0.36]) { const chair=seat(pod,[x,0.1,0],paint[i%4]); if (!i && x > 0) chair.name = "FreestyleSeat"; for(const side of [-1,1]) beam(chair,[side*0.23,0.7,-0.25],[side*0.23,0.3,0.2],0.045,gold); } }
+            else { for(const direction of [-1,1]) { const bench=seat(pod,[0,0.1,direction*0.55],paint[i%4],1.4); if (!i && direction === -1) bench.name = "WipeoutSeat"; bench.rotation.y=direction===1?Math.PI:0; } }
         }
         animate = state => { turret.rotation.y = state.turret; tilt.rotation.z = state.tilt; rotor.rotation.y = state.rim; };
     } else if (spec.kind === 'carousel') {

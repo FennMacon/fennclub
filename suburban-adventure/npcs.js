@@ -177,10 +177,18 @@ const INTERIOR_NPC_CONFIG = {
     ]
 };
 
-export const createInteriorNPCs = (CURRENT_SCENE, interiorGroup) => {
+const suburbanPlacements = {
+    Tony: [5,-9], Nina: [-11,-10], Priya: [-9,-16], 'Mr. Clean': [10,14],
+    Elli: [3,-18], 'Pastor Ruth': [3,-13], Clara: [-12,-12], June: [-9,-6],
+    'Nurse Mel': [6,-8], Owen: [-15,-17], Harvey: [9,-14], Customer: [1,-13],
+    'Foreman Dee': [-6,-17], 'Caretaker Mo': [2,-18]
+};
+
+export const createInteriorNPCs = (CURRENT_SCENE, interiorGroup, mapType) => {
     const npcs = [];
     if (!interiorGroup) return npcs;
-    const config = INTERIOR_NPC_CONFIG[CURRENT_SCENE];
+    const resident=interiorGroup.userData.resident;
+    const config = resident ? [resident] : INTERIOR_NPC_CONFIG[CURRENT_SCENE];
     if (!config) return npcs;
     const bounds = {
         minX: -INTERIOR_TARGET_SIZE / 2 + 2,
@@ -190,6 +198,7 @@ export const createInteriorNPCs = (CURRENT_SCENE, interiorGroup) => {
     };
     config.forEach(({ name, x, z, color = DEFAULT_NPC_COLOR, y = 0, clamp = true }) => {
         const options = clamp ? { bounds, zoneKey: CURRENT_SCENE } : { zoneKey: CURRENT_SCENE };
+        if (mapType === 'suburban' && suburbanPlacements[name]) [x,z] = suburbanPlacements[name];
         npcs.push(attachNPC(interiorGroup, name, x, z, color, y, options));
     });
     return npcs;
@@ -386,7 +395,7 @@ export const checkBusStopProximity = (camera, config, sceneKey, elements) => {
     const target=selectedInteraction,action=isMobile?'Tap the action button':'Press Space';
     if(target.type==='npc'||target.type==='item') {
         if(!showingItemFlavor) {
-            nearbyItemUI.innerHTML=`<strong>${target.object.userData.name}</strong><div>${action} · ${target.type==='npc'?'Talk':'Inspect'}</div>`;
+            nearbyItemUI.innerHTML=`<strong>${target.object.userData.name}</strong><div>${action} · ${target.type==='npc'?'Talk':target.object.userData.rideId?'Ride':'Inspect'}</div>`;
             nearbyItemUI.style.display='block';
         }
         return target;
@@ -409,7 +418,7 @@ export const initializeConversationHandlers = () => {
 };
 
 // Handle interaction input - returns true if action was consumed (caller should not process portals/bus)
-export const handleInteractionInput = (CURRENT_SCENE) => {
+export const handleInteractionInput = (CURRENT_SCENE, dayProgress) => {
     if (showingUnlockedSong) {
         endConversation();
         conversationNPC = null;
@@ -484,8 +493,9 @@ export const handleInteractionInput = (CURRENT_SCENE) => {
             }
             
             // Pass NPC name to track who unlocked it
-            if(conversationNPC)onConversationComplete(conversationNPC.userData.name,conversationNPC.userData.zoneKey??CURRENT_SCENE);
             const unlockResult = unlockCurrentSong(artistName);
+            if (conversationNPC) onConversationComplete(conversationNPC.userData.name,
+                conversationNPC.userData.zoneKey ?? CURRENT_SCENE, unlockResult?.song ?? null);
             if (unlockResult && unlockResult.newlyUnlocked) {
                 // Only show unlock UI if song was newly unlocked
                 const unlockedSong = unlockResult.song;
@@ -574,7 +584,7 @@ export const handleInteractionInput = (CURRENT_SCENE) => {
             nearbyItemUI.style.display = 'none';
             
             console.log('🎬 Starting conversation with:', npcName, 'in scene:', sceneType);
-            if (startConversation(npcName, sceneType)) {
+            if (startConversation(npcName, sceneType, dayProgress)) {
                 conversationNPC = nearbyNPC; // Track which NPC we're talking to
                 // Show the first line immediately
                 const dialogue = getCurrentDialogue();
@@ -900,6 +910,7 @@ export const handleItemInteractionKey = () => {
         const item=nearbyItem;
         const sceneKey=storage.getItem('suburbanAdventureScene')||'PLAZA';
         const place=SCENE_CONFIGS[sceneKey]?.IS_INTERIOR?(storage.getItem('activeStoreName')||SCENE_CONFIGS[sceneKey].name):getAreaInfo(getCurrentMap(),item.getWorldPosition(ITEM_WORLD_POSITION)).name;
+        if (item.userData.storyActivity === 'signal') { handleStoryInteraction(item); return; }
         if(!['Timetable Without a Route','Sealed Invitation','Weathered Plinth'].includes(item.userData.name))rememberDiscovery({id:item.userData.contentId||[getCurrentMap(),sceneKey,place,item.userData.name].join(':').slice(0,120),name:item.userData.itemName||item.userData.name,text:Array.isArray(item.userData.flavorText)?item.userData.flavorText.join('\n\n'):item.userData.flavorText||'',map:getCurrentMap(),area:place});
         if(handleStoryInteraction(item))return;
         // Show first flavor text - start at index 0
@@ -994,7 +1005,7 @@ export function getMobileInteraction() {
     if(hasActiveConversation()||showingUnlockedSong||showingItemFlavor)return {type:'continue',text:'CONTINUE'};
     const type=selectedInteraction?.type;
     if(type==='npc')return {type:'talk',text:'TALK'};
-    if(type==='item')return {type:'inspect',text:'INSPECT'};
+    if(type==='item')return {type:'inspect',text:selectedInteraction.object.userData.rideId?'RIDE':'INSPECT'};
     if(type==='portal')return {type:'enter',text:'ENTER'};
     if(type==='exit')return {type:'exit',text:'EXIT'};
     if(type==='bus'||type==='subway')return {type:'travel',text:'TRAVEL'};

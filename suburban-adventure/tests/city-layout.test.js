@@ -41,3 +41,19 @@ test('local streets connect to the arterial grid and culling remains beyond opaq
         assert.ok(distances.load>visibleCorner+20&&distances.keep>distances.load);
     }
 });
+
+test('each city room has a real street entrance and every door leads indoors',async()=>{
+    const {cityVenues}=await import('../world/city-venues.js');
+    const {SCENE_CONFIGS,getBuildingPortalDestination}=await import('../scenes.js');
+    const styles=new Set(createCityPlan().lots.filter(l=>l.enterable).map(l=>l.venue));
+    for(const zone of Object.values(CITY_ZONE_SHOPS)){
+        if(zone.centerBar!=='karaoke')styles.add(zone.centerBar);
+        for(const shop of zone.shops)styles.add(shop.style);
+    }
+    assert.deepEqual(styles,new Set(Object.keys(cityVenues)));
+    for(const style of styles) {
+        const config=SCENE_CONFIGS[getBuildingPortalDestination(style).key];
+        assert.ok(config.IS_INTERIOR);
+        assert.equal(config.INTERIOR_TYPE,style);
+    }
+});

@@ -1,7 +1,7 @@
-import { getAdventureState, setAdventureSettings, markAreaVisited, rememberDiscovery, visitBusiness } from '../adventure-state.js';
+import { getAdventureState, setAdventureSettings, markAreaVisited, rememberDiscovery, visitBusiness, completeShow } from '../adventure-state.js';
 
 // Runs inside the real game fixture; no browser automation or duplicate game setup.
-export async function runPhoneAdventureChecks({ game, THREE, check, assert, frame, phone, controls }) {
+export async function runPhoneAdventureChecks({ game, THREE, check, assert, frame, phone, controls, dialogue }) {
     const settings = getAdventureState().settings;
     const ensurePhone = () => {
         if (!phone.getPhoneOpenState()) phone.togglePhone();
@@ -9,16 +9,38 @@ export async function runPhoneAdventureChecks({ game, THREE, check, assert, fram
     };
     const tab = name => document.querySelector(`#phone-tab-${name}`);
     try {
+        await check('closing a clicked phone returns keyboard input to the game', () => {
+            if (phone.getPhoneOpenState()) phone.togglePhone();
+            const opener = document.getElementById('phone-toggle-button');
+            for (const escape of [false, true]) {
+                opener.focus(); opener.click();
+                assert(phone.getPhoneOpenState(), 'Phone did not open by click');
+                if (escape) document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true}));
+                else [...document.querySelectorAll('#phone-ui button')].find(b => b.textContent === 'CLOSE').click();
+                assert(!phone.getPhoneOpenState() && !document.activeElement.closest('button, #phone-ui'), 'Focus stuck on phone');
+                document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key:'w', bubbles:true}));
+                assert(controls.keyboard.w, 'W did not reach game');
+                controls.resetControls();
+            }
+        });
         await check('phone discovery map remembers districts and announces the current area', () => {
             markAreaVisited('suburban', 'PLAZA', 'Massachusetts Plaza');
             markAreaVisited('city', 'CITY_NE', 'Rehearsal District');
-            phone.updatePhoneDebugInfo({ map: 'suburban', district: 'PLAZA', districtName: 'Massachusetts Plaza' });
+            phone.updatePhoneDebugInfo({ map: 'suburban', district: 'PLAZA', districtName: 'Massachusetts Plaza', exteriorPosition: {x:25,z:40}, yaw:0, interior:false });
             ensurePhone(); tab('map').click();
             const panel = document.getElementById('phone-panel-map');
             assert(!panel.hidden && tab('map').getAttribute('aria-selected') === 'true', 'Map tab did not open');
             assert(panel.querySelectorAll('.discovery-map li').length === 18, 'Expected two 3 by 3 maps');
             assert(panel.querySelector('[aria-current="location"]')?.getAttribute('aria-label').includes('Massachusetts Plaza'), 'Current area missing');
             assert(panel.querySelector('[aria-label="Rehearsal District"]') && panel.querySelector('[aria-label="Unexplored area"]'), 'Visited and undiscovered labels missing');
+            const picker = panel.querySelector('select');
+            assert(panel.querySelector('.map-player').style.left === '52.5%', 'Player marker is misplaced');
+            picker.value = [...picker.options].find(option => option.text === 'Karaoke stage').value;
+            picker.dispatchEvent(new Event('change'));
+            phone.togglePhone();
+            const guide = document.querySelector('#destination-guide');
+            assert(!guide.hidden && guide.textContent.includes('Karaoke stage'), 'Outdoor compass did not activate');
+            ensurePhone(); picker.value = ''; picker.dispatchEvent(new Event('change'));
             tab('map').focus(); tab('map').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
             assert(document.activeElement === tab('music') && tab('music').getAttribute('aria-selected') === 'true', 'Arrow keys did not navigate tabs');
         });
@@ -34,6 +56,9 @@ export async function runPhoneAdventureChecks({ game, THREE, check, assert, fram
         await check('phone comfort settings update scene brightness, readable text and controls help', () => {
             ensurePhone(); tab('settings').click();
             const panel = document.getElementById('phone-panel-settings');
+            const quality = panel.querySelector('[data-setting="graphicsQuality"]');
+            quality.value = 'low'; quality.dispatchEvent(new Event('input', { bubbles:true }));
+            assert(getAdventureState().settings.graphicsQuality === 'low', 'Graphics quality did not save');
             const brightness = panel.querySelector('[data-setting="brightness"]');
             brightness.value = '1.3'; brightness.dispatchEvent(new Event('input', { bubbles: true }));
             const textScale = panel.querySelector('[data-setting="textScale"]');
@@ -80,6 +105,20 @@ export async function runPhoneAdventureChecks({ game, THREE, check, assert, fram
             document.removeEventListener('game-return-safe', hearReturn);
             assert(returned && !phone.getPhoneOpenState(), 'Safe return did not close phone and emit');
             assert(getAdventureState().discoveries.some(entry => entry.id === 'browser-journal-note'), 'Safe return cleared discoveries');
+        });
+        await check('saved compilation replays through the shared player in setlist order', async () => {
+            const library = await import('../music-library.js');
+            const songs = ['Consistency', 'Tony Sucks', 'Forest (acoustic)'];
+            songs.forEach(song => dialogue.unlockSong(song));
+            completeShow(songs);
+            ensurePhone(); tab('music').click();
+            document.querySelector('[data-replay]').click();
+            const audio = document.querySelector('audio');
+            for (const title of songs) {
+                assert(audio.src === library.getRecordingURL(library.getRecording(title)), 'Unexpected replay song ' + title);
+                audio.pause();
+                audio.dispatchEvent(new Event('ended'));
+            }
         });
     } finally {
         document.querySelector('#transit-chooser [data-transit-cancel]')?.click();

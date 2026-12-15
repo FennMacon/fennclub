@@ -1,3 +1,4 @@
+import {furnishGraveyard} from './neighborhood-rooms.js';
 import * as THREE from 'three';
 import { INTERIOR_BASE_SIZE, applyInteriorScale, createInteriorBounds, compressInteriorToBounds, markStructural } from './shared.js';
 import { createGlowingWireframeMaterial } from '../buildings.js';
@@ -59,17 +60,14 @@ export const createGraveyardInterior = (scene) => {
         interiorGroup.add(stone);
     };
 
-    const graveClusters = [
-        { x: -storeWidth * 0.3, z: -storeDepth * 0.45 },
-        { x: -storeWidth * 0.18, z: -storeDepth * 0.55 },
-        { x: storeWidth * 0.18, z: -storeDepth * 0.48 },
-        { x: storeWidth * 0.32, z: -storeDepth * 0.62 },
-        { x: -storeWidth * 0.04, z: -storeDepth * 0.3 },
-        { x: storeWidth * 0.34, z: -storeDepth * 0.28 },
-        { x: -storeWidth * 0.28, z: -storeDepth * 0.68 },
-        { x: storeWidth * 0.05, z: -storeDepth * 0.68 }
-    ];
-    graveClusters.forEach((pos, idx) => createHeadstone(pos.x, pos.z, idx % 3));
+    const obstacles = interiorGroup.userData.collisionRects = [{x:0,z:-22.5,width:3.2,depth:3.2}];
+    for (const side of [-1,1]) {
+        obstacles.push({x:14*side,z:-10,width:2,depth:.6});
+        for (const x of [6,11,16]) for (const z of [-7,-13,-18]) {
+            createHeadstone(side*x,z,(x-z)%3);
+            obstacles.push({x:side*x,z,width:.65,depth:.25});
+        }
+    }
 
     // Central memorial statue
     const memorialBase = new THREE.Mesh(
@@ -131,8 +129,8 @@ export const createGraveyardInterior = (scene) => {
     const treeTrunkMaterial = warmGlow(0x5B3A29, 0.8);
     const treeFoliageMaterial = warmGlow(0x2F6B3A, 0.75);
     const treePoints = [
-        { x: -storeWidth * 0.38, z: -storeDepth * 0.7 },
-        { x: storeWidth * 0.35, z: -storeDepth * 0.75 }
+        { x: -storeWidth * 0.38, z: -21 },
+        { x: storeWidth * 0.35, z: -21 }
     ];
     treePoints.forEach(({ x, z }) => {
         const trunk = new THREE.Mesh(treeTrunkGeometry, treeTrunkMaterial);
@@ -172,6 +170,7 @@ export const createGraveyardInterior = (scene) => {
     interiorGroup.add(portalGroup);
 
     compressInteriorToBounds(interiorGroup, storeWidth, storeDepth);
+    furnishGraveyard(interiorGroup);
     applyInteriorScale(interiorGroup);
     scene.add(interiorGroup);
     console.log("⚰️ Created Graveyard interior");

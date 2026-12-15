@@ -1,13 +1,21 @@
 === PLAZA ===
 UNLOCKS: Consistency
+Maya: My band's playing tonight. Maybe our last show here. The plaza's being sold to developers.
+Player: Then let's make something they can't tear down.
+Maya: A compilation. Songs from the people who made this place home. Start with mine, {song}.
+Player: Sounds like all your other songs.
+Maya: That's the idea. Gather any three contributions here or in Allston, then choose a setlist at the cassette deck on the karaoke stage. We'll play the room one more time.
 
-Maya: My band's playing tonight at the open mic! We practiced a bunch and we have a new song we're gonna play.
-Player: Hell ya! What's the song about?
-Maya: It's about the feeling of being stuck in a small town and wanting to escape. It's about the feeling of being alone and wanting to be with someone.
-Player: That sounds like all of your other songs?
-Maya: Yeah, but this one is different. It's about feeling stuck in a small town and wanting to escape. It's about being alone and wanting to be with someone.
-Player: What's it called?
-Maya: Consistency.
+[REPEAT]
+Maya: We've got {count} recordings. Three gets us a show. See those doors behind me? The cassette deck's on the stage.
+Maya: The subway to Allston is by the southwest riverbank. Look for the green T.
+[NIGHT]
+Maya: The last bus just went by empty. Every light in the building's still on. I guess nobody wants to go home first.
+Maya: We've got {count} tracks. Take three to the cassette deck on the karaoke stage.
+[AFTER]
+Maya: I could hear people singing all the way out here. Look up. We hung the colors from the show across the front of the room.
+[AFTER_FIRST]
+Maya: I heard the whole room singing. Nobody gets to say this place never mattered. Here, take {song}. There's room for another voice on the tape.
 
 === FOREST_SUBURBAN ===
 UNLOCKS: Forest (acoustic)
@@ -22,3 +30,8 @@ UNLOCKS: Dying Embers
 Maya: Everyone left like an hour ago. It's just us and the dying fire now.
 Player: Kind of eerie out here, huh?
 Maya: Yeah... I wrote this song sitting here watching the embers. It's got that haunted, late-night feeling.
+
+[REPEAT]
+Maya: Did you see the radio on the way down to the water? It was picking up a voice from the campsite.
+[NIGHT]
+Maya: We pulled the batteries out of that radio by the pond an hour ago. It's still playing.

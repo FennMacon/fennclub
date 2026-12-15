@@ -1,3 +1,4 @@
+import {cityVenues,citySceneKey} from './world/city-venues.js';
 import { storage } from './storage.js';
 // scenes.js - Scene configuration and management
 
@@ -303,20 +304,9 @@ export const SCENE_CONFIGS = {
     },
 
     // City map interiors (zone-specific)
-    BODEGA_INTERIOR: { name: "Bodega", IS_INTERIOR: true, INTERIOR_TYPE: 'bodega', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    PHO_INTERIOR: { name: "Pho House", IS_INTERIOR: true, INTERIOR_TYPE: 'pho', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    TATTOO_INTERIOR: { name: "Tattoo Parlor", IS_INTERIOR: true, INTERIOR_TYPE: 'tattoo', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    VINYL_COFFEE_INTERIOR: { name: "Vinyl & Coffee", IS_INTERIOR: true, INTERIOR_TYPE: 'vinyl_coffee', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    DIVE_BAR_INTERIOR: { name: "Dive Bar", IS_INTERIOR: true, INTERIOR_TYPE: 'dive_bar', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    RECORD_STORE_INTERIOR: { name: "Record Store", IS_INTERIOR: true, INTERIOR_TYPE: 'record_store', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    LAUNDROMAT_INTERIOR: { name: "Laundromat", IS_INTERIOR: true, INTERIOR_TYPE: 'laundromat', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    CORNER_CAFE_INTERIOR: { name: "Corner Cafe", IS_INTERIOR: true, INTERIOR_TYPE: 'corner_cafe', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    BOOKSHOP_INTERIOR: { name: "Bookshop", IS_INTERIOR: true, INTERIOR_TYPE: 'bookshop', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    ARCADE_BAR_INTERIOR: { name: "Arcade Bar", IS_INTERIOR: true, INTERIOR_TYPE: 'arcade_bar', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    SUSHI_INTERIOR: { name: "Sushi Spot", IS_INTERIOR: true, INTERIOR_TYPE: 'sushi', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    VINTAGE_INTERIOR: { name: "Vintage Threads", IS_INTERIOR: true, INTERIOR_TYPE: 'vintage', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    BUBBLE_TEA_INTERIOR: { name: "Bubble Tea", IS_INTERIOR: true, INTERIOR_TYPE: 'bubble_tea', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
-    SMOKE_SHOP_INTERIOR: { name: "Smoke Shop", IS_INTERIOR: true, INTERIOR_TYPE: 'smoke_shop', CAMERA_START_Z: 0, CAMERA_TARGET_Z: 0, EXIT_PORTAL_POSITION: { x: 0, z: 0 } },
+    ...Object.fromEntries(Object.entries(cityVenues).map(([type,name])=>[citySceneKey(type),{
+        name, IS_INTERIOR:true, INTERIOR_TYPE:type, CAMERA_START_Z:0, CAMERA_TARGET_Z:0, EXIT_PORTAL_POSITION:{x:0,z:0}
+    }])),
 
     // Interior scenes - far building interiors
     CHURCH_INTERIOR: {
@@ -416,20 +406,7 @@ export const BUILDING_PORTAL_MAP = {
     coffee: { key: 'DUNKIN_INTERIOR', name: 'Donut Galaxy' },
     flowers: { key: 'FLOWER_SHOP_INTERIOR', name: 'Flower Shop' },
     // City map shops
-    bodega: { key: 'BODEGA_INTERIOR', name: 'Bodega' },
-    pho: { key: 'PHO_INTERIOR', name: 'Pho House' },
-    tattoo: { key: 'TATTOO_INTERIOR', name: 'Tattoo Parlor' },
-    vinyl_coffee: { key: 'VINYL_COFFEE_INTERIOR', name: 'Vinyl & Coffee' },
-    dive_bar: { key: 'DIVE_BAR_INTERIOR', name: 'Dive Bar' },
-    record_store: { key: 'RECORD_STORE_INTERIOR', name: 'Record Store' },
-    laundromat: { key: 'LAUNDROMAT_INTERIOR', name: 'Laundromat' },
-    corner_cafe: { key: 'CORNER_CAFE_INTERIOR', name: 'Corner Cafe' },
-    bookshop: { key: 'BOOKSHOP_INTERIOR', name: 'Bookshop' },
-    arcade_bar: { key: 'ARCADE_BAR_INTERIOR', name: 'Arcade Bar' },
-    sushi: { key: 'SUSHI_INTERIOR', name: 'Sushi Spot' },
-    vintage: { key: 'VINTAGE_INTERIOR', name: 'Vintage Threads' },
-    bubble_tea: { key: 'BUBBLE_TEA_INTERIOR', name: 'Bubble Tea' },
-    smoke_shop: { key: 'SMOKE_SHOP_INTERIOR', name: 'Smoke Shop' }
+    ...Object.fromEntries(Object.entries(cityVenues).map(([type,name])=>[type,{key:citySceneKey(type),name}]))
 };
 
 export const getBuildingPortalDestination = (buildingStyle) =>

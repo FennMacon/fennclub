@@ -1,0 +1,53 @@
+=== CITY_NW ===
+UNLOCKS: Porchlight Chorus
+Ada: Every moving day, someone leaves a couch and someone starts a band. I recorded the porch next door singing through the floorboards.
+Player: We're making a compilation for the plaza. Would you add something?
+Ada: Take the chorus. Put the address on the tape, so we remember where it came from.
+
+=== CITY_N ===
+UNLOCKS: Moving Day
+Luis: I repair amplifiers in the apartment above the pharmacy. The trolley rattles every loose screw in time.
+Player: We're making a compilation for the plaza. Would you add something?
+Luis: Your plaza compilation could use a little city noise. I kept the trolley in the recording.
+
+=== CITY_NE ===
+UNLOCKS: Feedback Loop
+Bea: Our rehearsal lease is up too. Apparently a room full of people making a racket is an opportunity for luxury storage.
+Player: We're making a compilation for the plaza. Would you add something?
+Bea: Here is our loudest take. Play it at your farewell show. Give that room one more audience.
+
+=== CITY_W ===
+UNLOCKS: Side Street Stories
+Milo: You can hear three different rehearsals from this corner. They almost agree on a key.
+Player: We're making a compilation for the plaza. Would you add something?
+Milo: I made a song out of the bits between them. The walk home deserves a track too.
+
+=== CITY_PLAZA ===
+UNLOCKS: Last Receipt
+Dee Dee: The shop gets quiet after the last customer. The register still makes that little bell sound.
+Player: We're making a compilation for the plaza. Would you add something?
+Dee Dee: I sampled it for you. Some places deserve a goodbye that sounds like themselves.
+
+=== CITY_E ===
+UNLOCKS: Kitchen Window
+Jin: Last orders are never really the last orders. Somebody always just got off work.
+Player: We're making a compilation for the plaza. Would you add something?
+Jin: Our kitchen radio broke, so we made our own song. Tell your plaza friends dinner is on us after the show.
+
+=== CITY_SW ===
+UNLOCKS: Common Ground
+Sol: We built these garden beds out of boards from the old venue. Nothing useful gets thrown away here.
+Player: We're making a compilation for the plaza. Would you add something?
+Sol: I recorded everyone planting in the rain. Keep a little of this place in your compilation.
+
+=== CITY_S ===
+UNLOCKS: Loading Dock Lights
+Nico: Best show I ever saw was three people under a loading dock light. No tickets. One extension cord.
+Player: We're making a compilation for the plaza. Would you add something?
+Nico: Your show can be that simple. Here is a track; bring the people, and the room will do the rest.
+
+=== CITY_SE ===
+UNLOCKS: First Train Home
+Inez: I open the bakery before the first train. The whole neighborhood sounds different before anyone is awake.
+Player: We're making a compilation for the plaza. Would you add something?
+Inez: This recording starts with the shutters going up. A farewell tape should have a beginning on it too.

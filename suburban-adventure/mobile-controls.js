@@ -15,7 +15,7 @@ export const getMobileSprint = () => sprintHeld;
 export const getMobileActionButton = () => mobileActionButton;
 export const resetMobileControls = () => resets.forEach(reset => reset());
 export const updateMobileActionButton = (type, text) => {
-    if (!mobileActionButton || actionType === type) return;
+    if (!mobileActionButton || (actionType === type && mobileActionButton.textContent === text)) return;
     actionType = type;
     mobileActionButton.textContent = text;
     mobileActionButton.disabled = type === 'run';

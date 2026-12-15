@@ -1,4 +1,4 @@
 === CLOTHING_MIRROR ===
-NAME: Mirror
+NAME: Fitting Room Mirror
 
-A full-length mirror for trying on clothes.
+In the bottom corner someone wrote “You look good” backwards, so the mirror could read it too.

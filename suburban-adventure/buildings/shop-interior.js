@@ -1,12 +1,16 @@
+import {createCityRoom} from './city-rooms.js';
+import {cityVenues} from '../world/city-venues.js';
+import {roomKit} from './room-kit.js';
 import * as THREE from 'three';
 import { createWireframeMaterial } from '../utils.js';
 import { assignFlavor, INTERIOR_BASE_SIZE, applyInteriorScale, createInteriorBounds, compressInteriorToBounds, markStructural } from './shared.js';
 import { createGlowingWireframeMaterial } from '../buildings.js';
 export const createShopInterior = (scene, interiorType, shopName, storeWidth = 15, storeDepth = 12) => {
+    if(Object.hasOwn(cityVenues,interiorType))return createCityRoom(scene,interiorType,shopName);
     const interiorGroup = new THREE.Group();
     interiorGroup.name = `${shopName} Interior`;
     
-    // All interiors render at 100x100 base size and are scaled to 75x75 in world space
+    // Shop floor plans share the same base dimensions.
     storeWidth = INTERIOR_BASE_SIZE;
     storeDepth = INTERIOR_BASE_SIZE;
     const wallHeight = 10;
@@ -72,6 +76,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
     markStructural(ceiling);
     
     // Add furniture and details based on shop type
+    let details;
     switch(interiorType) {
         case 'pizza': // Grohos Pizza
             // Pizza oven at the back
@@ -274,43 +279,33 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             };
             
             // Circular racks throughout the store (main display area)
-            const circularRackPositions = [
-                { x: -storeWidth/2 + 3, z: -storeDepth/2 + 3 },
-                { x: -storeWidth/2 + 3, z: -storeDepth/2 + 7 },
-                { x: 0, z: -storeDepth/2 + 3 },
-                { x: 0, z: -storeDepth/2 + 7 },
-                { x: storeWidth/2 - 3, z: -storeDepth/2 + 3 },
-                { x: storeWidth/2 - 3, z: -storeDepth/2 + 7 },
-                { x: -storeWidth/2 + 3, z: 0 },
-                { x: storeWidth/2 - 3, z: 0 },
-                { x: -storeWidth/2 + 3, z: -2 },
-                { x: 0, z: -2 },
-                { x: storeWidth/2 - 3, z: -2 }
-            ];
-            circularRackPositions.forEach(({ x, z }) => {
-                const rack = createCircularRack(x, z);
-                interiorGroup.add(rack);
-            });
-            
-            // Wall-mounted racks along side walls
-            for (let i = 0; i < 5; i++) {
-                const leftRack = createWallRack(-storeWidth/2 + 0.2, -storeDepth/2 + 2 + i * 2.5, 0);
-                interiorGroup.add(leftRack);
-                
-                const rightRack = createWallRack(storeWidth/2 - 0.2, -storeDepth/2 + 2 + i * 2.5, Math.PI);
-                interiorGroup.add(rightRack);
+            details = roomKit(interiorGroup,0xff92b7,0xe1c5ff);
+            const fabrics = [0xff9ec6,0xbab0ff,0x8ce9e0,0xffce82,0xf1ece4];
+            details.rug(0,1,4,34);
+            for(const x of [-17,-9,9,17]) for(const z of [-7,10]){
+                interiorGroup.add(createCircularRack(x,z));
+                details.block(x,z,2.3,2.3);
+                details.pendant(x,z);
+                for(let i=0;i<12;i++){
+                    const a=i*Math.PI/6,dx=Math.sin(a),dz=Math.cos(a);
+                    const color=fabrics[(i+Math.abs(x+z))%5];
+                    details.line(x+.8*dx,1.71,z+.8*dz,x+.8*dx,1.5,z+.8*dz);
+                    details.box(x+.8*dx,1.05,z+.8*dz,.16,.92,.52,color,.32,a);
+                    details.box(x+.8*dx,1.33,z+.8*dz,.17,.25,.81,color,.32,a);
+                }
             }
-            
-            // Mannequins near entrance and display areas
+            for(const sign of [-1,1]) for(let i=0;i<5;i++){
+                const x=sign*23.7,z=-10+i*5;
+                interiorGroup.add(createWallRack(x,z,Math.PI/2));
+                for(let j=-2;j<=2;j++)details.box(x,1.06,z+j*.45,.68,1,.15,fabrics[j+2],.27);
+            }
             const mannequinPositions = [
-                { x: -storeWidth/2 + 2, z: storeDepth/2 - 2 },
-                { x: storeWidth/2 - 2, z: storeDepth/2 - 2 },
-                { x: -storeWidth/2 + 2, z: 0 },
-                { x: storeWidth/2 - 2, z: 0 }
+                {x:-6,z:17},{x:6,z:17},{x:-12,z:-13},{x:12,z:-13}
             ];
             mannequinPositions.forEach(({ x, z }) => {
                 const mannequin = createMannequin(x, z);
                 interiorGroup.add(mannequin);
+                details.block(x,z,.7,.7);
             });
             
             // Shelving units for folded clothes
@@ -323,8 +318,10 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             shelvingPositions.forEach(({ x, z, width }) => {
                 const shelf = createShelvingUnit(x, z, width);
                 interiorGroup.add(shelf);
+                details.block(x,z,width,1);
+                for(let i=0;i<4;i++)details.box(x,.51+.5*i,z,1.7,.3,.55,fabrics[i],.27);
             });
-            
+
             // Display tables in center and near checkout
             const displayTablePositions = [
                 { x: -3, z: 2, width: 2.5 },
@@ -335,14 +332,17 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             displayTablePositions.forEach(({ x, z, width }) => {
                 const table = createDisplayTable(x, z, width);
                 interiorGroup.add(table);
+                details.block(x,z,width,1.2);
+                for(let i=0;i<5;i++)details.box(x+.48,.91+i*.12,z,.96,.12,.72,fabrics[i],.38);
             });
-            
+
             // Large mirror area near fitting rooms
             const mirrorGeometry = new THREE.PlaneGeometry(4, 2.5);
             const mirrorMaterial = warmGlow(0xCCCCCC);
             const mirror = new THREE.Mesh(mirrorGeometry, mirrorMaterial);
-            mirror.position.set(storeWidth/2 - 1, 1.5, -storeDepth/2 + 2);
-            mirror.rotation.y = Math.PI;
+            mirror.position.set(8, 1.5, -24);
+            assignFlavor(mirror,'CLOTHING_MIRROR');
+            details.box(8,1.5,-24.11,4.36,2.86,.15,0xbab0ff,.35);
             interiorGroup.add(mirror);
             
             // Fitting rooms (improved design)
@@ -350,7 +350,10 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const fittingRoomMaterial = warmGlow(0xE0E0E0);
             for (let i = 0; i < 2; i++) {
                 const fittingRoom = new THREE.Mesh(fittingRoomGeometry, fittingRoomMaterial);
-                fittingRoom.position.set(storeWidth/2 - 1.5, 1.25, -storeDepth/2 + 5 + i * 3);
+                const x=13+i*5;
+                fittingRoom.position.set(x,1.25,-21);
+                details.block(x,-21,2,2);
+                for(let j=-4;j<=4;j++)details.box(x+j*.22,1.29,-20,.21,2.28,.1,0xff92b7,.23);
                 interiorGroup.add(fittingRoom);
             }
             
@@ -358,14 +361,24 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const cashRegisterCounterGeometry = new THREE.BoxGeometry(5, 1.2, 2);
             const cashRegisterCounterMaterial = warmGlow(0xF5F5DC);
             const cashRegisterCounter = new THREE.Mesh(cashRegisterCounterGeometry, cashRegisterCounterMaterial);
-            cashRegisterCounter.position.set(0, 0.6, -storeDepth/2 + 4);
+            cashRegisterCounter.position.set(0,.6,-17);
             interiorGroup.add(cashRegisterCounter);
             
             // Cash register on counter
             const cashRegisterGeometry = new THREE.BoxGeometry(0.8, 0.4, 0.6);
             const cashRegisterMaterial = warmGlow(0x333333);
             const cashRegister = new THREE.Mesh(cashRegisterGeometry, cashRegisterMaterial);
-            cashRegister.position.set(1.5, 1.4, -storeDepth/2 + 4);
+            cashRegister.position.set(1.5,1.4,-17);
+            details.block(0,-17,5,2);
+            details.table(-14,-19,7,2);
+            details.pendant(-14,-19);
+            for(let i=0;i<5;i++)details.drum(-17+i*.52,1.49,-19,.21,.73,fabrics[i],.46);
+            details.box(-12,1.94,-19,1.8,.45,.66);
+            details.box(-11.3,1.51,-19,.4,.78,.66);
+            details.line(-12.7,1.74,-19,-12.7,1.18,-19);
+            details.item('HEM_NOTICE',-.85,1.27,-16.8,1,.11,.84);
+            details.item('HEM_PATCH',-12.7,1.17,-19,.88,.09,.69);
+            details.item('HEM_TEE',-3.55,.95,2,.99,.2,.74);
             interiorGroup.add(cashRegister);
             break;
             
@@ -751,12 +764,23 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             }
             scene.userData.rotatingHangerSystems.push(rotatingHangerSystem);
             
-            // Cleaning machines along side wall
+            details=roomKit(interiorGroup,0x9ce6ff,0xf6ce92);
+            details.shelves(-13,16,7,4,'boxes');
+            details.item('CLEAN_TICKET',-13,1.45,16.59,.6,.42,.12);
+            details.item('CLEAN_SHIRT',1.8,1.34,17,1.1,.27,.78);
+            details.block(20,-13,2,6);
+            details.block(-5,-7,6,2);
+            // Front-loading washers
             const machineGeometry = new THREE.BoxGeometry(2, 2, 2);
             const machineMaterial = warmGlow(0x708090);
             for (let i = 0; i < 4; i++) {
                 const machine = new THREE.Mesh(machineGeometry, machineMaterial);
-                machine.position.set(storeWidth/2 - 1.5, 1, -storeDepth/2 + 5 + i * 10);
+                const x=6+i*4;
+                machine.position.set(x,1,-23);
+                details.block(x,-23,2,2);
+                details.dial(x,.94,-21.92,.73,0x9ce6ff,2+i*.61);
+                details.box(x,1.84,-21.96,1.7,.19,.12);
+                details.pendant(x,-22);
                 interiorGroup.add(machine);
             }
             
@@ -764,12 +788,12 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const pressingTableGeometry = new THREE.BoxGeometry(3, 1.2, 2);
             const pressingTableMaterial = warmGlow(0xFFFFFF);
             const pressingTable = new THREE.Mesh(pressingTableGeometry, pressingTableMaterial);
-            pressingTable.position.set(-storeWidth/2 + 2, 0.6, -storeDepth/2 + 8);
+            pressingTable.position.set(-14,.6,-20);
             pressingTable.userData.isInteractive = true;
             
             // Plastic wrap dispenser - slightly absurd
             const wrapDispenser = new THREE.Group();
-            wrapDispenser.position.set(-storeWidth/2 + 3.5, 0.8, -storeDepth/2 + 7);
+            wrapDispenser.position.set(-13.1,1.24,-20);
             const dispenserBase = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.3), warmGlow(0x708090));
             dispenserBase.position.y = 0.25;
             wrapDispenser.add(dispenserBase);
@@ -2068,8 +2092,21 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const flowerCounterGeometry = new THREE.BoxGeometry(5.3, 1.2, 1.5);
             const flowerCounterMaterial = warmGlow(0x90EE90, 0.8);
             const flowerCounter = new THREE.Mesh(flowerCounterGeometry, flowerCounterMaterial);
-            flowerCounter.position.set(0, 0.5, storeDepth/2 - 60);
+            flowerCounter.position.set(0, 0.5, -16);
+            assignFlavor(flowerCounter,'FLOWER_COUNTER');
             interiorGroup.add(flowerCounter);
+            details=roomKit(interiorGroup,0xf3a1f8,0x99ffce);
+            details.table(10,7,4,2);
+            for(let i=0;i<5;i++)details.drum(8.5+i*.43,1.41,7,.2,.58,[0xffcb70,0xff88be,0xc580ff][i%3],.4);
+            details.item('VIOLET_RIBBON',11,1.23,7,.81,.22,.54);
+            details.item('VIOLET_FAN',-22,1.5,11.57,1,.65,.12);
+            details.item('VIOLET_ORDER',19,.72,22,.89,.12,.58);
+            for(const side of [-1,1])details.solid(side*3,16,.22,3,.22);
+            for(let j=0;j<=24;j++){
+                const a=j*Math.PI/24,x=3*Math.cos(a),y=3+2*Math.sin(a);
+                details.drum(x,y,16,.32,.46,j%2?0x99ffce:0xf3a1f8,.44,Math.PI/2,7);
+                details.drum(x,y,16.24,.13,.09,0xffce7a,.72,Math.PI/2,6);
+            }
             
             // Flowers on counter (store for animation)
             if (!scene.userData) {
@@ -2079,7 +2116,7 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
                 scene.userData.counterFlowers = [];
             }
             for (let i = 0; i < 5; i++) {
-                const counterFlower = createFlower(-2.5 + i * 1.275, 2.3, storeDepth/2 - 60);
+                const counterFlower = createFlower(-2.5 + i * 1.275, 2.3, -16);
                 interiorGroup.add(counterFlower);
                 // Store reference for animation
                 scene.userData.counterFlowers.push(counterFlower);
@@ -2096,20 +2133,22 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             ];
             fridgePositions.forEach(({ x, z }) => {
                 const fridge = new THREE.Mesh(fridgeGeometry, fridgeMaterial);
-                fridge.position.set(x, 1, z);
+                fridge.position.set(Math.sign(x)*22,1,z);
+                details.block(fridge.position.x,z,4,1);
                 interiorGroup.add(fridge);
             });
             
             // Window display areas with flowers (front of shop)
             const windowDisplayPositions = [
-                { x: -storeWidth/2 + 1, z: storeDepth/2 + 2.5 },
-                { x: storeWidth/2 - 1, z: storeDepth/2 + 2.5 }
+                { x: -19, z: 22 },
+                { x: 19, z: 22 }
             ];
             windowDisplayPositions.forEach(({ x, z }) => {
                 const windowTable = new THREE.Mesh(flowerTableGeometry, flowerTableMaterial);
                 windowTable.scale.set(1.5, 1, 1);
                 windowTable.position.set(x, 0.5, z);
                 interiorGroup.add(windowTable);
+                details.block(x,z,4.5,1.5);
                 
                 for (let w = 0; w < 5; w++) {
                     const windowVase = new THREE.Mesh(vaseGeometry, vaseMaterial);
@@ -2125,6 +2164,8 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             const createAisleDisplay = (centerX, startZ, endZ, tableSpacing = 4) => {
                 const displays = [];
                 for (let z = startZ; z <= endZ; z += tableSpacing) {
+                    if(Math.abs(z)<2.5 || Math.abs(z-10)<2)continue;
+                    details.block(centerX,z,3,1.5);
                     displays.push({ x: centerX, z: z });
                 }
                 return displays;
@@ -2316,293 +2357,6 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
             }
             break;
 
-        case 'bodega': // City bodega
-            {
-                const shelfGeometry = new THREE.BoxGeometry(3, 2, 0.5);
-                const shelfMaterial = warmGlow(0x8B4513);
-                for (let i = 0; i < 4; i++) {
-                    const shelf = new THREE.Mesh(shelfGeometry, shelfMaterial);
-                    shelf.position.set(-6 + i * 4, 1, -storeDepth/2 + 2);
-                    interiorGroup.add(shelf);
-                }
-                const counterGeometry = new THREE.BoxGeometry(6, 1.2, 2);
-                const counter = new THREE.Mesh(counterGeometry, warmGlow(0x333333));
-                counter.position.set(0, 0.6, storeDepth/2 - 4);
-                interiorGroup.add(counter);
-                const coolerGeometry = new THREE.BoxGeometry(2, 1.5, 1);
-                const cooler = new THREE.Mesh(coolerGeometry, warmGlow(0x4682B4));
-                cooler.position.set(-4, 0.75, storeDepth/2 - 2);
-                interiorGroup.add(cooler);
-                break;
-            }
-
-        case 'pho': // Pho House
-            {
-                const phoTableGeometry = new THREE.BoxGeometry(1.5, 0.8, 1);
-                const phoTableMaterial = warmGlow(0x8B4513);
-                for (let i = 0; i < 4; i++) {
-                    const tbl = new THREE.Mesh(phoTableGeometry, phoTableMaterial);
-                    tbl.position.set(-6 + i * 4, 0.4, -4);
-                    interiorGroup.add(tbl);
-                }
-                const phoCounterGeometry = new THREE.BoxGeometry(8, 1.2, 2);
-                const phoCounter = new THREE.Mesh(phoCounterGeometry, warmGlow(0xCC3300));
-                phoCounter.position.set(0, 0.6, storeDepth/2 - 5);
-                interiorGroup.add(phoCounter);
-                const potGeometry = new THREE.CylinderGeometry(0.5, 0.6, 0.8, 8);
-                const pot = new THREE.Mesh(potGeometry, warmGlow(0x333333));
-                pot.position.set(0, 1.2, storeDepth/2 - 5);
-                interiorGroup.add(pot);
-                break;
-            }
-
-        case 'tattoo': // Tattoo Parlor
-            {
-                const chairGeometry = new THREE.BoxGeometry(0.8, 0.6, 1);
-                const chairMaterial = warmGlow(0x2F2F2F);
-                const tattooChair = new THREE.Mesh(chairGeometry, chairMaterial);
-                tattooChair.position.set(0, 0.3, -storeDepth/2 + 4);
-                interiorGroup.add(tattooChair);
-                const lampGeometry = new THREE.CylinderGeometry(0.1, 0.15, 1.2, 8);
-                const lamp = new THREE.Mesh(lampGeometry, warmGlow(0xFFFFAA));
-                lamp.position.set(-2, 1.5, -storeDepth/2 + 4);
-                interiorGroup.add(lamp);
-                const counterGeometry = new THREE.BoxGeometry(5, 1, 1.5);
-                const counter = new THREE.Mesh(counterGeometry, warmGlow(0x1a1a1a));
-                counter.position.set(0, 0.5, storeDepth/2 - 3);
-                interiorGroup.add(counter);
-                const displayGeometry = new THREE.BoxGeometry(2, 2, 0.2);
-                const display = new THREE.Mesh(displayGeometry, warmGlow(0x444444));
-                display.position.set(-4, 1, -storeDepth/2 + 2);
-                interiorGroup.add(display);
-                break;
-            }
-
-        case 'vinyl_coffee': // Vinyl & Coffee
-            {
-                const recordShelfGeometry = new THREE.BoxGeometry(3, 2.5, 0.4);
-                const recordShelfMaterial = warmGlow(0x4a3728);
-                for (let i = 0; i < 3; i++) {
-                    const rack = new THREE.Mesh(recordShelfGeometry, recordShelfMaterial);
-                    rack.position.set(-6 + i * 6, 1.25, -storeDepth/2 + 3);
-                    interiorGroup.add(rack);
-                }
-                const coffeeBarGeometry = new THREE.BoxGeometry(6, 1.2, 2);
-                const coffeeBar = new THREE.Mesh(coffeeBarGeometry, warmGlow(0x663300));
-                coffeeBar.position.set(0, 0.6, storeDepth/2 - 4);
-                interiorGroup.add(coffeeBar);
-                const turntableGeometry = new THREE.BoxGeometry(0.8, 0.3, 0.8);
-                const turntable = new THREE.Mesh(turntableGeometry, warmGlow(0x222222));
-                turntable.position.set(4, 0.95, storeDepth/2 - 4);
-                interiorGroup.add(turntable);
-                break;
-            }
-
-        case 'dive_bar': // Dive Bar (CITY_N center)
-            {
-                const barCounterGeometry = new THREE.BoxGeometry(8, 1.2, 2);
-                const barCounter = new THREE.Mesh(barCounterGeometry, warmGlow(0x4a3728));
-                barCounter.position.set(0, 0.6, -storeDepth/2 + 3);
-                interiorGroup.add(barCounter);
-                const barStoolGeometry = new THREE.CylinderGeometry(0.25, 0.3, 0.6, 8);
-                for (let i = 0; i < 5; i++) {
-                    const stool = new THREE.Mesh(barStoolGeometry, warmGlow(0x8B4513));
-                    stool.position.set(-6 + i * 3, 0.9, -storeDepth/2 + 3);
-                    interiorGroup.add(stool);
-                }
-                const poolTableGeometry = new THREE.BoxGeometry(2.5, 0.1, 4);
-                const poolTable = new THREE.Mesh(poolTableGeometry, warmGlow(0x228B22));
-                poolTable.position.set(-4, 0.05, 2);
-                interiorGroup.add(poolTable);
-                const boothGeometry = new THREE.BoxGeometry(2, 0.8, 1);
-                const booth = new THREE.Mesh(boothGeometry, warmGlow(0x654321));
-                booth.position.set(6, 0.4, -2);
-                interiorGroup.add(booth);
-                break;
-            }
-
-        case 'arcade_bar': // Arcade Bar (CITY_S center)
-            {
-                const barCounterGeometry = new THREE.BoxGeometry(6, 1.2, 2);
-                const barCounter = new THREE.Mesh(barCounterGeometry, warmGlow(0x333333));
-                barCounter.position.set(0, 0.6, -storeDepth/2 + 3);
-                interiorGroup.add(barCounter);
-                const cabinetGeometry = new THREE.BoxGeometry(1.2, 2, 0.8);
-                const cabinetMaterial = warmGlow(0x222222);
-                for (let i = 0; i < 3; i++) {
-                    const cab = new THREE.Mesh(cabinetGeometry, cabinetMaterial);
-                    cab.position.set(-4 + i * 4, 1, 2);
-                    interiorGroup.add(cab);
-                }
-                const pinballGeometry = new THREE.BoxGeometry(1.5, 0.8, 0.9);
-                const pinball = new THREE.Mesh(pinballGeometry, warmGlow(0xFF0000));
-                pinball.position.set(6, 0.4, -2);
-                interiorGroup.add(pinball);
-                break;
-            }
-
-        case 'record_store': // Record Store
-            {
-                const binGeometry = new THREE.BoxGeometry(2, 1.5, 0.5);
-                const binMaterial = warmGlow(0x2F2F2F);
-                for (let i = 0; i < 6; i++) {
-                    const bin = new THREE.Mesh(binGeometry, binMaterial);
-                    bin.position.set(-8 + i * 3, 0.75, -storeDepth/2 + 4);
-                    interiorGroup.add(bin);
-                }
-                const listeningBoothGeometry = new THREE.BoxGeometry(1.5, 2, 1.5);
-                const booth = new THREE.Mesh(listeningBoothGeometry, warmGlow(0x1a1a1a));
-                booth.position.set(6, 1, 2);
-                interiorGroup.add(booth);
-                const registerGeometry = new THREE.BoxGeometry(1, 1.2, 0.6);
-                const register = new THREE.Mesh(registerGeometry, warmGlow(0x444444));
-                register.position.set(0, 0.6, storeDepth/2 - 3);
-                interiorGroup.add(register);
-                break;
-            }
-
-        case 'laundromat': // Laundromat
-            {
-                const washerGeometry = new THREE.CylinderGeometry(0.6, 0.65, 1, 12);
-                const washerMaterial = warmGlow(0xFFFFFF);
-                for (let i = 0; i < 4; i++) {
-                    const washer = new THREE.Mesh(washerGeometry, washerMaterial);
-                    washer.position.set(-6 + i * 4, 0.5, -storeDepth/2 + 3);
-                    interiorGroup.add(washer);
-                }
-                const foldingTableGeometry = new THREE.BoxGeometry(3, 1, 1.5);
-                const foldingTable = new THREE.Mesh(foldingTableGeometry, warmGlow(0x888888));
-                foldingTable.position.set(0, 0.5, 2);
-                interiorGroup.add(foldingTable);
-                const chairGeometry = new THREE.BoxGeometry(0.6, 0.8, 0.6);
-                const waitingChair = new THREE.Mesh(chairGeometry, warmGlow(0x666666));
-                waitingChair.position.set(-8, 0.4, 2);
-                interiorGroup.add(waitingChair);
-                break;
-            }
-
-        case 'corner_cafe': // Corner Cafe
-            {
-                const cafeTableGeometry = new THREE.BoxGeometry(1.2, 0.8, 0.8);
-                const cafeTableMaterial = warmGlow(0x8B4513);
-                for (let i = 0; i < 4; i++) {
-                    const tbl = new THREE.Mesh(cafeTableGeometry, cafeTableMaterial);
-                    tbl.position.set(-5 + i * 3, 0.4, -3);
-                    interiorGroup.add(tbl);
-                }
-                const espressoGeometry = new THREE.BoxGeometry(1.5, 1.5, 1);
-                const espresso = new THREE.Mesh(espressoGeometry, warmGlow(0x333333));
-                espresso.position.set(0, 0.75, storeDepth/2 - 4);
-                interiorGroup.add(espresso);
-                const pastryCaseGeometry = new THREE.BoxGeometry(4, 1.5, 1);
-                const pastryCase = new THREE.Mesh(pastryCaseGeometry, warmGlow(0xCCCCCC));
-                pastryCase.position.set(-4, 0.75, storeDepth/2 - 2);
-                interiorGroup.add(pastryCase);
-                break;
-            }
-
-        case 'bookshop': // Bookshop
-            {
-                const shelfGeometry = new THREE.BoxGeometry(2, 2.5, 0.4);
-                const shelfMaterial = warmGlow(0x4a3728);
-                for (let i = 0; i < 6; i++) {
-                    const shelf = new THREE.Mesh(shelfGeometry, shelfMaterial);
-                    shelf.position.set(-8 + i * 3, 1.25, -storeDepth/2 + 3);
-                    interiorGroup.add(shelf);
-                }
-                const readingChairGeometry = new THREE.BoxGeometry(0.8, 0.9, 0.9);
-                const readingChair = new THREE.Mesh(readingChairGeometry, warmGlow(0x654321));
-                readingChair.position.set(6, 0.45, 2);
-                interiorGroup.add(readingChair);
-                const smallTableGeometry = new THREE.BoxGeometry(0.8, 0.6, 0.8);
-                const smallTable = new THREE.Mesh(smallTableGeometry, warmGlow(0x8B4513));
-                smallTable.position.set(6, 0.3, 3);
-                interiorGroup.add(smallTable);
-                break;
-            }
-
-        case 'sushi': // Sushi Spot
-            {
-                const sushiBarGeometry = new THREE.BoxGeometry(8, 1.2, 2);
-                const sushiBar = new THREE.Mesh(sushiBarGeometry, warmGlow(0x2F4F4F));
-                sushiBar.position.set(0, 0.6, -storeDepth/2 + 3);
-                interiorGroup.add(sushiBar);
-                const conveyorGeometry = new THREE.CylinderGeometry(0.3, 0.3, 6, 16);
-                const conveyor = new THREE.Mesh(conveyorGeometry, warmGlow(0x333333));
-                conveyor.rotation.x = Math.PI / 2;
-                conveyor.position.set(0, 1, -storeDepth/2 + 3);
-                interiorGroup.add(conveyor);
-                const tableGeometry = new THREE.BoxGeometry(1.2, 0.7, 1);
-                const tableMaterial = warmGlow(0x8B4513);
-                for (let i = 0; i < 3; i++) {
-                    const tbl = new THREE.Mesh(tableGeometry, tableMaterial);
-                    tbl.position.set(-4 + i * 4, 0.35, 2);
-                    interiorGroup.add(tbl);
-                }
-                break;
-            }
-
-        case 'vintage': // Vintage Threads
-            {
-                const rackGeometry = new THREE.BoxGeometry(0.1, 2, 1.5);
-                const rackMaterial = warmGlow(0x8B4513);
-                for (let i = 0; i < 5; i++) {
-                    const rack = new THREE.Mesh(rackGeometry, rackMaterial);
-                    rack.position.set(-6 + i * 3, 1, -storeDepth/2 + 4);
-                    interiorGroup.add(rack);
-                }
-                const mirrorGeometry = new THREE.PlaneGeometry(2, 2);
-                const mirror = new THREE.Mesh(mirrorGeometry, warmGlow(0xAAAAAA));
-                mirror.position.set(6, 1.5, -storeDepth/2 + 2);
-                mirror.rotation.y = Math.PI;
-                interiorGroup.add(mirror);
-                const checkoutGeometry = new THREE.BoxGeometry(3, 1.2, 1);
-                const checkout = new THREE.Mesh(checkoutGeometry, warmGlow(0x654321));
-                checkout.position.set(0, 0.6, storeDepth/2 - 3);
-                interiorGroup.add(checkout);
-                break;
-            }
-
-        case 'bubble_tea': // Bubble Tea
-            {
-                const counterGeometry = new THREE.BoxGeometry(6, 1.2, 2);
-                const counter = new THREE.Mesh(counterGeometry, warmGlow(0xFFB6C1));
-                counter.position.set(0, 0.6, storeDepth/2 - 4);
-                interiorGroup.add(counter);
-                const machineGeometry = new THREE.BoxGeometry(1.5, 1.5, 1);
-                const machine = new THREE.Mesh(machineGeometry, warmGlow(0x333333));
-                machine.position.set(-2, 1.35, storeDepth/2 - 4);
-                interiorGroup.add(machine);
-                const boothGeometry = new THREE.BoxGeometry(1.5, 0.8, 1);
-                const boothMaterial = warmGlow(0x996633);
-                for (let i = 0; i < 3; i++) {
-                    const b = new THREE.Mesh(boothGeometry, boothMaterial);
-                    b.position.set(-5 + i * 4, 0.4, -3);
-                    interiorGroup.add(b);
-                }
-                break;
-            }
-
-        case 'smoke_shop': // Smoke Shop
-            {
-                const displayCaseGeometry = new THREE.BoxGeometry(5, 1.5, 1);
-                const displayCase = new THREE.Mesh(displayCaseGeometry, warmGlow(0x2F4F2F));
-                displayCase.position.set(0, 0.75, storeDepth/2 - 4);
-                interiorGroup.add(displayCase);
-                const shelfGeometry = new THREE.BoxGeometry(2, 1.5, 0.4);
-                const shelfMaterial = warmGlow(0x4a3728);
-                for (let i = 0; i < 4; i++) {
-                    const shelf = new THREE.Mesh(shelfGeometry, shelfMaterial);
-                    shelf.position.set(-6 + i * 4, 0.75, -storeDepth/2 + 3);
-                    interiorGroup.add(shelf);
-                }
-                const stoolGeometry = new THREE.CylinderGeometry(0.2, 0.25, 0.5, 8);
-                const stool = new THREE.Mesh(stoolGeometry, warmGlow(0x333333));
-                stool.position.set(-8, 0.6, 2);
-                interiorGroup.add(stool);
-                break;
-            }
-            
         default:
             // Generic shop - add basic shelves
             const genericShelfGeometry = new THREE.BoxGeometry(1.5, 2, 0.3);
@@ -2625,15 +2379,13 @@ export const createShopInterior = (scene, interiorType, shopName, storeWidth = 1
     markStructural(exitDoor);
     
     // Collect all interactive items for flavor text system
-    const interactiveItems = [];
-    interiorGroup.traverse((object) => {
-        if (object.userData && object.userData.isInteractive) {
-            interactiveItems.push(object);
-        }
-    });
-    interiorGroup.userData.interactiveItems = interactiveItems;
-    console.log(`📦 Collected ${interactiveItems.length} interactive items for ${shopName}`);
-    
+    if (details) details.finish();
+    else {
+        const items = [];
+        interiorGroup.traverse(object => { if (object.userData.isInteractive) items.push(object); });
+        interiorGroup.userData.interactiveItems = items;
+    }
+
     compressInteriorToBounds(interiorGroup, storeWidth, storeDepth);
     applyInteriorScale(interiorGroup);
     scene.add(interiorGroup);

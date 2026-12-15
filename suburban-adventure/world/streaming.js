@@ -362,7 +362,7 @@ export const createUnifiedMapTrees = (scene) => {
     ));
 
     const subway = SUBWAY_POSITIONS.suburban;
-    exclusions.push(rect(subway.x - 8, subway.x + 8, subway.z - 8, subway.z + 10));
+    exclusions.push(rect(subway.x - 8, subway.x + 14, subway.z - 8, subway.z + 10));
 
     const mansionTrail = getMansionPathSamples();
     const forestTrails=FOREST_TRAILS.map(points=>sampleTrail(points));
@@ -433,6 +433,7 @@ export const createUnifiedMapTrees = (scene) => {
             (dot < 0 && d < rear);
     };
 
+    let lastX = Infinity, lastZ = Infinity, lastYaw = Infinity, pending = false;
     const update = (camera) => {
         const cx = camera.position.x;
         const cz = camera.position.z;
@@ -441,6 +442,10 @@ export const createUnifiedMapTrees = (scene) => {
         const dirX = cameraDir.x / lenXZ;
         const dirZ = cameraDir.z / lenXZ;
 
+        // Finish queued batches, then skip the full registry scan until movement.
+        const angle = Math.atan2(dirX, dirZ);
+        if (!pending && Math.hypot(cx-lastX, cz-lastZ) < 1 && Math.abs(angle-lastYaw) < .035) return;
+        lastX = cx; lastZ = cz; lastYaw = angle;
         const toSpawn = [];
 
         for (const entry of registry) {
@@ -465,6 +470,7 @@ export const createUnifiedMapTrees = (scene) => {
         }
 
         toSpawn.sort((a, b) => a.d - b.d);
+        pending = toSpawn.length > SPAWN_BATCH;
         for (let i = 0; i < Math.min(SPAWN_BATCH, toSpawn.length); i++) {
             const { entry } = toSpawn[i];
             entry.mesh = createTree(entry.x, entry.z, entry.scale, entry.species);

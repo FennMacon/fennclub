@@ -1,3 +1,4 @@
+import { createSignals, createShowDecor, openSignal } from './world/side-stories.js';
 import { getAdventureState, startCompilation, addContribution, completeShow, solveMystery, earnSouvenir, rememberDiscovery } from './adventure-state.js';
 import { unlockSong } from './dialogue.js';
 import { getRecording, getRecordingURL, loadMusicCatalog } from './music-library.js';
@@ -71,7 +72,9 @@ function openPiano() {
             if (getAdventureState().mystery.solved) return;
             try {
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
-                context ||= new AudioContext(); void context.resume();
+                context ||= new AudioContext();
+                // Closing the dialog may cancel a pending resume before the first audio frame.
+                if (context.state === 'suspended') void context.resume().catch(() => {});
                 const oscillator = context.createOscillator(), gain = context.createGain();
                 oscillator.type = 'sine'; oscillator.frequency.value = { D: 293.66, A: 440, E: 329.63 }[note];
                 gain.gain.setValueAtTime(.16, context.currentTime); gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + .9);
@@ -87,7 +90,7 @@ function openPiano() {
         };
         for (const note of ['D', 'A', 'E']) { const key = storyButton(note, () => playNote(note)); key.style.cssText += 'flex:1;min-height:92px;color:#202c2a;background:#f0e5c6;font-size:24px;'; keys.append(key); }
         body.addEventListener('keydown', event => { const note = event.key.toUpperCase(); if (['D', 'A', 'E'].includes(note) && !event.repeat) { event.preventDefault(); playNote(note); } });
-        return () => { if (context) void context.close(); };
+        return () => { if (context && context.state !== 'closed') void context.close().catch(() => {}); };
     });
 }
 
@@ -145,6 +148,7 @@ function openCompilation() {
 }
 
 export function handleStoryInteraction(item) {
+    if (item?.userData?.storyActivity === 'signal') { openSignal(item.userData); return true; }
     const name = item?.userData?.name;
     if (item?.userData?.storyActivity === 'compilation') { openCompilation(); return true; }
     if (name === 'Ring Toss') { openRingToss(); return true; }
@@ -155,8 +159,10 @@ export function handleStoryInteraction(item) {
 }
 
 export function createStoryWorldItems(THREE, scene, context) {
-    const items = [];
-    if (context.map !== 'suburban' || context.sceneKey.endsWith('_INTERIOR')) return items;
+    if (context.sceneKey.endsWith('_INTERIOR')) return [];
+    const items = createSignals(THREE,scene,context.map);
+    if (context.map !== 'suburban') return items;
+    createShowDecor(THREE,scene);
     const group = new THREE.Group(); group.name = 'CompilationStageDeck'; group.position.set(2, 1.1, -12.5);
     const mat = color => new THREE.MeshBasicMaterial({ color, wireframe: true });
     const deck = new THREE.Mesh(new THREE.BoxGeometry(1.8, .55, .9), mat(0x9ce5c9)); group.add(deck);

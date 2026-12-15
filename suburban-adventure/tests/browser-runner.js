@@ -35,6 +35,7 @@ try {
     const buildings = await import('../buildings.js');
     const renderer = await import('../renderer.js');
     const canvas = renderer.getRenderer().domElement;
+    await (await import('./weather-browser-checks.js')).runWeatherChecks({game,check,assert,renderer});
     await check('suburban outer columns, roads and subway move together', async () => {
         const { scene, streetElements } = game.getRuntimeState();
         const { CARNIVAL_CONFIG, MANSION_CONFIG, FOREST_CLEARINGS, RIVER_CONFIG } = await import('../world/config.js');
@@ -255,7 +256,7 @@ try {
         const { createCarnival } = await import('../world/landmarks.js');
         const { CARNIVAL_ADDITIONS } = await import('../world/carnival-motion.js');
         const carnival = createCarnival(new THREE.Scene());
-        assert(carnival.interactiveItems.length === 17, 'Expected eleven booths and six entrances');
+        assert(carnival.interactiveItems.length === 19, 'Expected eleven booths and eight entrances');
         for (const spec of CARNIVAL_ADDITIONS) {
             assert(carnival.group.getObjectByName(spec.name), spec.name);
             assert(carnival.interactiveItems.some(sign => sign.name === spec.name + ' entrance' && sign.userData.flavorText), 'Missing discovery');
@@ -345,6 +346,20 @@ try {
         assert(Math.abs(Math.hypot(camera.position.x, camera.position.z) - 12) < 1e-8, 'diagonal speed');
         controls.resetControls();
     });
+    await check('physical keys and drag-look work with or without touch hardware', () => {
+        const view = new THREE.PerspectiveCamera();
+        view.position.set(0,2,0);
+        controls.setYaw(0); controls.resetControls();
+        document.dispatchEvent(new KeyboardEvent('keydown', {key:'w',bubbles:true}));
+        controls.updateCameraPosition(view,null,null,1/60);
+        controls.resetControls();
+        assert(view.position.z < -.19, 'Physical movement ignored');
+        canvas.dispatchEvent(new MouseEvent('mousedown',{button:0,buttons:1}));
+        document.dispatchEvent(new MouseEvent('mousemove',{buttons:1,movementX:50}));
+        document.dispatchEvent(new MouseEvent('mouseup',{button:0}));
+        assert(controls.yaw < 0,'Physical mouse ignored');
+        controls.setYaw(0);
+    });
     await check('window blur clears held keys', () => {
         controls.keyboard.w = controls.keyboard.shift = true;
         window.dispatchEvent(new Event('blur'));
@@ -376,7 +391,7 @@ try {
         phone.togglePhone();
         phone.updatePhoneDebugInfo({ fps: 60 });
         assert(!document.querySelector('[data-song]'), 'locked song exposed');
-        assert(!document.querySelector('select'), 'unrestricted dropdown still present');
+        assert(!document.querySelector('#phone-panel-music select'), 'unrestricted dropdown still present');
         dialogue.startConversation('Maya', 'PLAZA');
         dialogue.unlockCurrentSong('Maya'); dialogue.endConversation();
         phone.updatePhoneDebugInfo({ fps: 60 });
@@ -548,6 +563,7 @@ try {
         close.click();
         assert(!dialogue.hasActiveConversation(), 'close did not end conversation');
     });
+    await (await import('./ride-browser-checks.js')).runRideChecks({game,THREE,check,assert,frame,scenes,dialogue,npcs,controls});
     await (await import('./adventure-browser-checks.js')).runAdventureChecks({game,THREE,check,assert,frame,scenes,dialogue,npcs});
     await (await import('./phone-adventure-checks.js')).runPhoneAdventureChecks({game,THREE,check,assert,frame,scenes,dialogue,npcs,phone,controls});
     await (await import('./story-browser-checks.js')).runStoryActivityChecks({game,THREE,check,assert,frame,scenes,dialogue,npcs});

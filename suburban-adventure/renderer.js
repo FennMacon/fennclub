@@ -2,7 +2,16 @@
 import * as THREE from 'three';
 
 // Renderer configuration
-const pixelRatio = 1.0;
+import { resolutionScale } from './world/quality.js';
+import { getAdventureState, subscribeAdventure } from './adventure-state.js';
+
+let pixelRatio = resolutionScale(getAdventureState().settings.graphicsQuality);
+subscribeAdventure(({ settings }) => {
+    const next = resolutionScale(settings.graphicsQuality);
+    if (pixelRatio === next) return;
+    pixelRatio = next;
+    handleResize();
+});
 let renderer, renderTarget;
 let postCamera, postMaterial, postQuad, postScene;
 

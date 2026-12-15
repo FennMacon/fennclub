@@ -1,0 +1,559 @@
+=== BODEGA_0 ===
+NAME: Bell Button
+
+A thumbtack under the spring gives the bell a tiny echo.
+
+=== BODEGA_1 ===
+NAME: Pickled Egg
+
+The last egg in a jar big enough for a human head. It turns to face you.
+
+=== BODEGA_2 ===
+NAME: Ginger Soda
+
+A handwritten sticker promises real ginger and imaginary sugar.
+
+=== BODEGA_3 ===
+NAME: Bodega Ledger
+
+The tab for the band upstairs is measured in bags of ice.
+
+=== PHO_0 ===
+NAME: Soup Ticket
+
+Eight bowls. One request for the biggest spoon legally available.
+
+=== PHO_1 ===
+NAME: Lime Wedge
+
+The peel has been carved into a little green boat.
+
+=== PHO_2 ===
+NAME: Stockpot Lid
+
+A constellation of tiny dents from somebody keeping time.
+
+=== PHO_3 ===
+NAME: Broth Notebook
+
+The first ingredient is yesterday. The last is patience.
+
+=== TATTOO_0 ===
+NAME: Flash Deposit
+
+A folded bill with a tiny pair of wings drawn on the corners.
+
+=== TATTOO_1 ===
+NAME: Stencil Paper
+
+A three-decker in purple carbon. The porch has a porch.
+
+=== TATTOO_2 ===
+NAME: Ink Study
+
+Six black rectangles. In the light they turn six different blues.
+
+=== TATTOO_3 ===
+NAME: Old Sketchbook
+
+Page after page of hands holding other people's hands.
+
+=== VINYL_COFFEE_0 ===
+NAME: Cafe Token
+
+Good for a coffee or a spin of the house record.
+
+=== VINYL_COFFEE_1 ===
+NAME: Coffee Ring
+
+Exactly the size of a seven-inch label. Somebody has drawn a spindle hole.
+
+=== VINYL_COFFEE_2 ===
+NAME: White Sleeve
+
+A local band's phone number and a plea to call after six.
+
+=== VINYL_COFFEE_3 ===
+NAME: Grinder Dial
+
+One extra setting in pencil. FUNERAL MARCH.
+
+=== DIVE_BAR_0 ===
+NAME: Last Call Slip
+
+Two sodas and a bag of chips, paid in quarters.
+
+=== DIVE_BAR_1 ===
+NAME: House Bottle
+
+The label has come off in one beautiful piece.
+
+=== DIVE_BAR_2 ===
+NAME: Lucky Chalk
+
+Blue dust on three sides. The fourth is worn down to a thumbprint.
+
+=== DIVE_BAR_3 ===
+NAME: Jukebox Card
+
+B7 has been crossed out and replaced with B7, louder.
+
+=== RECORD_STORE_0 ===
+NAME: Silver Initials
+
+D.O.M., in the careful handwriting of a kid marking a lunchbox.
+
+=== RECORD_STORE_1 ===
+NAME: Misfiled Single
+
+A field recording of the Green Line tucked behind the dance records.
+
+=== RECORD_STORE_2 ===
+NAME: Listening Log
+
+Every customer has played the same twelve seconds of side B.
+
+=== RECORD_STORE_3 ===
+NAME: Tour Postcard
+
+The band made it all the way to Worcester before writing home.
+
+=== LAUNDROMAT_0 ===
+NAME: Unpaired Sock
+
+A tiny embroidered sun on the ankle. The moon is still missing.
+
+=== LAUNDROMAT_1 ===
+NAME: Coin Return
+
+A transit token and a guitar pick have become close friends.
+
+=== LAUNDROMAT_2 ===
+NAME: Dryer Window
+
+Someone wrote a heart in the condensation from the inside.
+
+=== LAUNDROMAT_3 ===
+NAME: Folding Guide
+
+A diagram of a fitted sheet ending in a tight, angry ball.
+
+=== CORNER_CAFE_0 ===
+NAME: Punch Card
+
+Nine neat holes and one ambitious bite.
+
+=== CORNER_CAFE_1 ===
+NAME: Window Sugar
+
+Afternoon sunlight has fused the cubes into a miniature apartment block.
+
+=== CORNER_CAFE_2 ===
+NAME: Open Laptop
+
+One line of a novel. It was a dark and reasonably priced cafe.
+
+=== CORNER_CAFE_3 ===
+NAME: Milk Pitcher
+
+A little silver version of you bends around the handle.
+
+=== BOOKSHOP_0 ===
+NAME: Bookmark Tin
+
+Movie stubs, dental reminders and a picture of a dog in a tie.
+
+=== BOOKSHOP_1 ===
+NAME: Unsent Letter
+
+Three pages of weather before the words I miss you.
+
+=== BOOKSHOP_2 ===
+NAME: Margin Notes
+
+Two strangers disagree about a poem in red and green pencil.
+
+=== BOOKSHOP_3 ===
+NAME: Library Stamp
+
+The rubber date ends in 1999. Someone carves a new year every January.
+
+=== ARCADE_BAR_0 ===
+NAME: Prize Receipt
+
+Eight hundred tickets for a plastic whistle. You have seven.
+
+=== ARCADE_BAR_1 ===
+NAME: Token Roll
+
+The paper is printed with a maze that has no exit.
+
+=== ARCADE_BAR_2 ===
+NAME: High Score
+
+BUS has taken the top eight slots. Ninth place is also BUS.
+
+=== ARCADE_BAR_3 ===
+NAME: Continue Button
+
+The lettering is gone but your thumb knows where to go.
+
+=== SUSHI_0 ===
+NAME: Blue Plate
+
+A folded scrap of paper asks if you're going to the show tonight.
+
+=== SUSHI_1 ===
+NAME: Paper Crane
+
+Folded from a soy sauce wrapper, beak stained dark brown.
+
+=== SUSHI_2 ===
+NAME: Rice Paddle
+
+A little line on the handle marks the height of the cook's daughter.
+
+=== SUSHI_3 ===
+NAME: Kitchen Timer
+
+The dial measures one full trip around the belt.
+
+=== VINTAGE_0 ===
+NAME: Consignment Tag
+
+Four names, all crossed out. The next line is blank.
+
+=== VINTAGE_1 ===
+NAME: Velvet Jacket
+
+Inside the pocket is a setlist in four different hands.
+
+=== VINTAGE_2 ===
+NAME: Mirror Stitch
+
+A row of tiny glass circles flashes when you move.
+
+=== VINTAGE_3 ===
+NAME: Old Shoe Box
+
+Full of buttons sorted by the sound they make on the floor.
+
+=== BUBBLE_TEA_0 ===
+NAME: Order Sticker
+
+Half ice, half sweet, double courage.
+
+=== BUBBLE_TEA_1 ===
+NAME: Wide Straw
+
+The wrapper has been tied into a perfect little rabbit.
+
+=== BUBBLE_TEA_2 ===
+NAME: Study Cards
+
+The top card says FINAL EXAM. Underneath is a list of band names.
+
+=== BUBBLE_TEA_3 ===
+NAME: Pearl Scoop
+
+There's always one pearl left in the bottom.
+
+=== SMOKE_SHOP_0 ===
+NAME: Glass Receipt
+
+A drawing of a vase with a very worried arrow pointing up.
+
+=== SMOKE_SHOP_1 ===
+NAME: Pocket Planet
+
+A blue marble with one white cloud caught inside.
+
+=== SMOKE_SHOP_2 ===
+NAME: Amber Vessel
+
+A trapped bubble stretches the whole room into a ribbon.
+
+=== SMOKE_SHOP_3 ===
+NAME: Felt Liner
+
+Twenty pale circles mark where the old collection stood.
+
+=== APARTMENT_0 ===
+NAME: Moving Label
+
+KITCHEN has been crossed out twice. The box is humming.
+
+=== APARTMENT_1 ===
+NAME: Porch Key
+
+A copy of a copy, worn almost smooth.
+
+=== APARTMENT_2 ===
+NAME: Rent Folder
+
+Five envelopes and a handwritten promise to cover the difference after Friday.
+
+=== APARTMENT_3 ===
+NAME: Takeout Menu
+
+Every dish has a roommate's name beside it.
+
+=== GARDEN_0 ===
+NAME: Adoption Form
+
+Must have a window. Must be willing to sing occasionally.
+
+=== GARDEN_1 ===
+NAME: Basil Tag
+
+A faded plastic fork says Kevin in permanent marker.
+
+=== GARDEN_2 ===
+NAME: Cutting Jar
+
+A whole white city of roots has grown under the waterline.
+
+=== GARDEN_3 ===
+NAME: Seed Envelope
+
+From the vacant lot behind the club, collected after the last encore.
+
+=== HARDWARE_0 ===
+NAME: Key Blank
+
+No teeth yet. It could belong to anywhere.
+
+=== HARDWARE_1 ===
+NAME: Loose Washer
+
+A brass ring that rings like a tiny cymbal.
+
+=== HARDWARE_2 ===
+NAME: Hinge Sample
+
+Somebody wrote the pitch of the squeak on the back.
+
+=== HARDWARE_3 ===
+NAME: Odd Screws
+
+A drawer marked IMPORTANT, PROBABLY.
+
+=== PHARMACY_0 ===
+NAME: Pickup Number
+
+A paper number so thin you can see tomorrow through it.
+
+=== PHARMACY_1 ===
+NAME: Travel Clock
+
+The alarm is set for the first trolley.
+
+=== PHARMACY_2 ===
+NAME: Earplug Case
+
+Two bright orange plugs and a ticket for a very loud show.
+
+=== PHARMACY_3 ===
+NAME: Photo Envelope
+
+The negatives show the same storefront before the sign went up.
+
+=== REHEARSAL_0 ===
+NAME: Mixer Tape
+
+Each channel is labeled with a different nickname for the same drummer.
+
+=== REHEARSAL_1 ===
+NAME: Kick Head
+
+A strip of tape holds an old train schedule against the drum.
+
+=== REHEARSAL_2 ===
+NAME: Cabinet Corner
+
+The carpet smells faintly of somebody's basement.
+
+=== REHEARSAL_3 ===
+NAME: Bent Key
+
+The highest note sticks until you ask it nicely.
+
+=== MUSIC_CLUB_0 ===
+NAME: Board Recording
+
+The engineer kept the crowd singing after the power cut.
+
+=== MUSIC_CLUB_1 ===
+NAME: Bass Drum Logo
+
+A peeling sticker from a venue that became a bank.
+
+=== MUSIC_CLUB_2 ===
+NAME: Speaker Cloth
+
+Caught in the weave is one tiny silver star.
+
+=== MUSIC_CLUB_3 ===
+NAME: Guest List
+
+The last line says anyone who carried something heavy.
+
+=== BAKERY_0 ===
+NAME: Bread Ticket
+
+A paper bag number stamped in flour.
+
+=== BAKERY_1 ===
+NAME: Pastry Crumbs
+
+A cinnamon spiral survives in miniature on the tabletop.
+
+=== BAKERY_2 ===
+NAME: Proof Sheet
+
+The baker has drawn a rising sun beside each successful batch.
+
+=== BAKERY_3 ===
+NAME: Oven Mitt
+
+One thumb is patched with an old concert shirt.
+
+=== PARCEL_0 ===
+NAME: Return Label
+
+The destination and the return address are two floors apart.
+
+=== PARCEL_1 ===
+NAME: Postal Scale
+
+A stack of postcards weighs exactly as much as a cassette.
+
+=== PARCEL_2 ===
+NAME: String Bundle
+
+Knotted into one very long, very impractical shoelace.
+
+=== PARCEL_3 ===
+NAME: Unclaimed Box
+
+The contents shift a little whenever a train goes by.
+
+=== AUTO_0 ===
+NAME: Service Record
+
+One oil change every three tours, whether it needs it or not.
+
+=== AUTO_1 ===
+NAME: Socket Set
+
+The empty slot has a photo of the missing socket.
+
+=== AUTO_2 ===
+NAME: Dashboard Tape
+
+Side A says DRIVE. Side B says PUSH.
+
+=== AUTO_3 ===
+NAME: Spare Fuse
+
+A fresh fuse wrapped in a faded parking ticket.
+
+=== BIKE_0 ===
+NAME: Repair Stub
+
+The complaint reads TOO QUIET.
+
+=== BIKE_1 ===
+NAME: Spoke Wrench
+
+A little metal sun polished by a thousand turns.
+
+=== BIKE_2 ===
+NAME: Handlebar Bell
+
+A single tap hangs in the air longer than seems possible.
+
+=== BIKE_3 ===
+NAME: Route Map
+
+Six circles in six colors, joined by a pencil line along the river.
+
+=== DUMPLINGS_0 ===
+NAME: Last Order
+
+A fish drawn in the margin looks suspiciously pleased.
+
+=== DUMPLINGS_1 ===
+NAME: Sauce Dish
+
+A bright crescent of chili oil floats at the edge.
+
+=== DUMPLINGS_2 ===
+NAME: Steamer Tag
+
+Bamboo darkened by a hundred midnight shifts.
+
+=== DUMPLINGS_3 ===
+NAME: Flour Print
+
+Five small fingertips on the stainless steel.
+
+=== SANDWICH_0 ===
+NAME: Lunch Slip
+
+Six sandwiches cut into thirds to feed a nine-piece band.
+
+=== SANDWICH_1 ===
+NAME: Paper Sleeve
+
+A pencil drawing of the skyline stretches around the fold.
+
+=== SANDWICH_2 ===
+NAME: Pickle Jar
+
+Thin orange ribbons pressed against the glass.
+
+=== SANDWICH_3 ===
+NAME: Bread Basket
+
+A few warm crumbs and a clean tea towel.
+
+=== KITCHEN_0 ===
+NAME: Kitchen Chit
+
+One extra dinner for whoever locks up.
+
+=== KITCHEN_1 ===
+NAME: Porcelain Spoon
+
+There's a tiny painted house at the bottom.
+
+=== KITCHEN_2 ===
+NAME: Steam Vent
+
+A ribbon of condensation runs down the steel in time with the fan.
+
+=== KITCHEN_3 ===
+NAME: Counter Radio
+
+The tuning knob is a bottle cap with an arrow scratched into it.
+
+=== KARAOKE_BOOK ===
+NAME: Karaoke Binder
+
+The tabs go straight from LOVE to POWER BALLADS. Someone has filled the gap with handwritten requests.
+
+=== KARAOKE_TIP ===
+NAME: Tip Jar
+
+A crumpled five, a bus transfer and a note promising to help carry the speakers home.
+
+=== KARAOKE_NOTE ===
+NAME: Booth Napkin
+
+Two people worked out the harmonies on their napkin. A third drew a tambourine and wrote ME.
+
+=== KARAOKE_SIGNUP ===
+NAME: Signup Sheet
+
+The first singer has put their name down for a duet. The other line is still empty.

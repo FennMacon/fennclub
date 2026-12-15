@@ -56,3 +56,7 @@ Reference for editing `content/flavor/*.txt`. Each ID appears in the game when t
 - `CLEARING_EMPTY_TABLE` – Empty table
 - `CLEARING_TRAFFIC_CONE` – Traffic cone
 - `CLEARING_SHOPPING_CART` – Abandoned cart
+
+## Optional mysteries
+
+The four entries in `flavor/signals.txt` correspond to the pond radio (`SHORE_RADIO`), campsite transmitter (`CAMP_RADIO`), Allston clock (`CITY_CLOCK`) and suburban ticket machine (`RIVER_MACHINE`).

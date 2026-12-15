@@ -14,6 +14,32 @@ export async function runStoryActivityChecks({ game, THREE, check, assert, frame
         assert(button, 'Missing activity button: ' + label); button.click();
     };
     try {
+        await check('pond radio and subway mysteries require real clues and award one keepsake each', async () => {
+            await suburb(); adventure.resetAdventureProgress();
+            assert(!game.getRuntimeState().scene.getObjectByName('PlazaEncore').visible, 'Reset left the show decorations up');
+            const inspect = id => {
+                const {camera,streetElements} = game.getRuntimeState();
+                const prop = streetElements.interactiveItems.find(item=>item.userData.contentId === id);
+                assert(prop?.children.length && prop.userData.flavorText.length, 'Missing signal ' + id);
+                camera.position.set(prop.position.x,2,prop.position.z+1.7);
+                controls.setYaw(0); controls.setPitch(0); camera.rotation.set(0,0,0,'YXZ');
+                game.handleActionInput();
+                assert(document.querySelector('dialog[open]')?.getAttribute('aria-label')===prop.userData.name,'Unreachable signal ' + id);
+            };
+            inspect('CAMP_RADIO');
+            assert(!document.querySelector('dialog [role=status]'),'Missing clue gate');
+            tidy(); inspect('SHORE_RADIO'); tidy(); inspect('CAMP_RADIO');
+            for(let i=0;i<5;i++) press('Long');
+            assert(!adventure.getAdventureState().souvenirs.length, 'Wrong sequence awarded a prize');
+            ['Short','Short','Long','Short','Short'].forEach(press);
+            tidy(); inspect('CAMP_RADIO'); tidy();
+            game.performMapSwitch(); await frame();
+            inspect('CITY_CLOCK'); tidy();
+            game.performMapSwitch(); await frame();
+            inspect('RIVER_MACHINE'); ['8','3','1'].forEach(press); tidy();
+            const state = adventure.getAdventureState();
+            assert(state.souvenirs.length === 2 && state.discoveries.some(entry=>entry.id==='CITY_CLOCK' && entry.map==='city'), 'Lost cross-map discovery or prize');
+        });
         await check('the real ring toss has three playable throws, one persistent prize and clean animation disposal', async () => {
             await suburb(); adventure.resetAdventureProgress();
             const state = game.getRuntimeState(), counter = state.streetElements.interactiveItems.find(item => item.userData.name === 'Ring Toss');

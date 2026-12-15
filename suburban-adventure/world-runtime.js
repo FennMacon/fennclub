@@ -1,3 +1,6 @@
+import {savedCityVenue} from './world/city-layout.js';
+import {citySceneKey} from './world/city-venues.js';
+import { createSuburbanEffects } from './world/suburban-effects.js';
 import {createNavigationCues} from './world/navigation-cues.js';
 import {createStoryWorldItems} from './story-activities.js';
 import {createCityRoadNetwork} from './world/city-roads.js';
@@ -60,13 +63,16 @@ export function buildWorld(scene, camera, CURRENT_SCENE, PLAZA_CONFIG, mapOverri
         let interiorGroup;
         let interiorDimensions = { width: 0, depth: 0 };
 
-        const registryEntry = INTERIOR_REGISTRY[CURRENT_SCENE];
+        const venue = mapType === 'city' && savedCityVenue(PLAZA_CONFIG.name);
+        const interiorKey = venue ? citySceneKey(venue) : CURRENT_SCENE;
+        const registryEntry = INTERIOR_REGISTRY[interiorKey];
         if (registryEntry) {
-            interiorGroup = registryEntry.create(scene);
+            const create = mapType === 'suburban' && registryEntry.createSuburban || registryEntry.create;
+            interiorGroup = create(scene);
             interiorDimensions = registryEntry.dimensions;
         } else {
             // Generic interior for unregistered scene types
-            interiorGroup = createShopInterior(scene, PLAZA_CONFIG.INTERIOR_TYPE, PLAZA_CONFIG.name, INTERIOR_TARGET_SIZE, INTERIOR_TARGET_SIZE);
+            interiorGroup = createShopInterior(scene, venue || PLAZA_CONFIG.INTERIOR_TYPE, PLAZA_CONFIG.name, INTERIOR_TARGET_SIZE, INTERIOR_TARGET_SIZE);
             interiorDimensions = { width: INTERIOR_TARGET_SIZE, depth: INTERIOR_TARGET_SIZE };
         }
     
@@ -90,7 +96,7 @@ export function buildWorld(scene, camera, CURRENT_SCENE, PLAZA_CONFIG, mapOverri
         // Extract interactive items for flavor text system
         streetElements.interactiveItems = interiorGroup.userData.interactiveItems || [];
     
-        streetElements.npcs = createInteriorNPCs(CURRENT_SCENE, interiorGroup);
+        streetElements.npcs = createInteriorNPCs(interiorKey, interiorGroup, mapType);
     } else if (mapType === 'city') {
         // City map (Allston-style) - 9 zones, 3 main street zones
         console.log('🗺️ Creating city map with 9-zone ground, connector roads, and CITY_PLAZA, CITY_N, CITY_S zones');
@@ -184,6 +190,13 @@ export function buildWorld(scene, camera, CURRENT_SCENE, PLAZA_CONFIG, mapOverri
         // Create interior elements for karaoke bar (only in PLAZA zone)
         interiorElements = createInteriorScene(streetElements.frontShopsGroup);
     
+        const scenery = [carnivalResult.group, mansionResult.group, clearingResult.group, riverResult.group, subwayStop];
+        for (const zone of [plazaZone, forestZone, pondZone]) {
+            scenery.push(zone.frontShopsGroup, zone.farBuildingsGroup, zone.nearSidewalkElementsGroup,
+                zone.farSidewalkElementsGroup, zone.parkingElementsGroup);
+        }
+        streetElements.updateSuburbanEffects = createSuburbanEffects(scene, scenery);
+
         // Use PLAZA config for animation/compatibility refs (cars, bus, etc. from PLAZA zone)
         console.log('🗺️ Unified map ready. Building portals:', streetElements.buildingPortals?.length, 'NPCs:', streetElements.npcs?.length);
     } else {
@@ -213,7 +226,7 @@ export function buildWorld(scene, camera, CURRENT_SCENE, PLAZA_CONFIG, mapOverri
         }
         streetElements.interiorCollisionRects=[...(streetElements.interiorCollisionRects||[]),...props];
     }
-    streetElements.interactiveItems=[...(streetElements.interactiveItems||[]),...createStoryWorldItems(THREE,scene,{map:mapType,sceneKey:CURRENT_SCENE})];
+    streetElements.interactiveItems=[...(streetElements.interactiveItems||[]),...(interiorElements.interactiveItems||[]),...createStoryWorldItems(THREE,scene,{map:mapType,sceneKey:CURRENT_SCENE})];
     if(!PLAZA_CONFIG.IS_INTERIOR) {
         if(mapType==='city')streetElements.npcs.push(...createCityNPCs(scene));
         scene.updateMatrixWorld(true);
@@ -246,6 +259,7 @@ export function buildWorld(scene, camera, CURRENT_SCENE, PLAZA_CONFIG, mapOverri
     scene.userData.camera = camera;
     if (type === 'UNIFIED_MAP') {
         updateZoneFog(scene, camera, streetElements, false, INITIAL_DAY_PROGRESS);
+        streetElements.updateSuburbanEffects(camera, scene.userData.atmosphere, 0, false);
         updateSkybox(scene, 0, INITIAL_DAY_PROGRESS);
         updateNightSky(scene, 0, INITIAL_DAY_PROGRESS, camera);
     }

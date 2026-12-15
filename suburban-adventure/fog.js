@@ -54,7 +54,7 @@ export const updateZoneFog = (scene, camera, streetElements, isInterior, dayProg
 
 /** Sync ground fog plane color to current scene fog. */
 export const updateGroundFog = (scene) => {
-    const fogPlane = scene.getObjectByName('GroundFog');
+    const fogPlane = scene.userData.groundFog ??= scene.getObjectByName('GroundFog') || false;
     if (!fogPlane?.material || !scene.fog) return;
     const fogColor = scene.fog.color.getHex();
     fogPlane.material.color.setHex(fogColor);

@@ -1,0 +1,249 @@
+=== GROHOS_BILL ===
+NAME: Table Six
+
+One Diamond Crust, $39.99. Somebody drew a little crown on the grease stain and left a nickel under it.
+
+=== GROHOS_MENU ===
+NAME: Laminated Menu
+
+The old prices are still here under the paper insert. In Nina's handwriting, “Wednesdays. Ask for the usual.”
+
+=== GROHOS_OVEN ===
+NAME: Oven Tile
+
+Somebody pressed a tiny hand into this tile before it set. Tony's pinky fits the thumbprint now.
+
+=== GROHOS_BOX ===
+NAME: Box for Pickup
+
+The order slip says “BAND PRACTICE, CUT IN NINE.” There are eight slices and a very good drawing of a ninth.
+
+=== JUNIPER_RECEIPT ===
+NAME: Register Tape
+
+The bottom of every receipt says YOU SAVED. The amount has been blank since March.
+
+=== JUNIPER_PEARS ===
+NAME: Basket of Pears
+
+Each pear has a little sticker telling you which day to eat it. Thursday smells ready.
+
+=== JUNIPER_BATTERIES ===
+NAME: Battery Display
+
+One four-pack of AAs. Two of them are in the little plastic rabbit that bangs a drum to sell you the other two.
+
+=== JUNIPER_FREEZER ===
+NAME: Frosted Glass
+
+Someone drew a map of the plaza in the frost. The dot marked YOU ARE HERE is slowly sliding toward the pond.
+
+=== JUNIPER_DEPOSITS ===
+NAME: Bottle Returns
+
+Five cents a bottle. A note asks you to please empty them first, even if it's a message.
+
+=== MILL_TAPE ===
+NAME: Reel 14
+
+“Last shift, west stairwell.” The first minute is all boots. Then someone stops halfway down to tie a lace and you can hear the building breathe.
+
+=== MILL_BRICK ===
+NAME: Numbered Brick
+
+Harvey marked the street side with a chalk arrow. Even on this table it faces the old bus stop.
+
+=== MILL_RECORD ===
+NAME: Test Pressing
+
+Side A is a minute of machinery starting up. Side B is everyone yelling over it to ask who wants coffee.
+
+=== MILL_INDEX ===
+NAME: Card Drawer
+
+Under SILENCE there's one cross-reference. “See also Thursday, First Parish.”
+
+=== STUDIO_MODEL ===
+NAME: Scale Model
+
+The proposed plaza has twelve identical trees. Someone stuck a tiny paper Grumby's back on the corner with chewing gum.
+
+=== STUDIO_PRINT ===
+NAME: Printer Tray
+
+Thirty copies of a page that says “Please consider the environment before printing.” Owen circled the tempo of the paper feed.
+
+=== STUDIO_MEETING ===
+NAME: Conference Phone
+
+The red light blinks. From a room somewhere else in town comes the sound of the same chair scraping the same floor.
+
+=== STUDIO_INBOX ===
+NAME: Returned Mail
+
+All the envelopes say CURRENT RESIDENT. Every one has come back with a different name written on it.
+
+=== HALL_PUNCH ===
+NAME: Time Clock
+
+Dee's card has two rows of holes. In at seven, out at three. Back at five for rehearsal.
+
+=== HALL_TAPE ===
+NAME: Machine Room Demo
+
+The credits list three presses, a belt that slips in damp weather, and Dee on the big red stop button.
+
+=== HALL_BELL ===
+NAME: Brass Bell
+
+The clapper is wrapped in a strip of old flannel. Even muffled, it rings all the way out to the river.
+
+=== HALL_PLATE ===
+NAME: Serial Plate
+
+A mechanic scratched “B FLAT” beside the serial number. Underneath, in fresher scratches, “ONLY WHEN WARM.”
+
+=== PARISH_KEYS ===
+NAME: Organ Keys
+
+The low C is worn clean through the ivory. A strip of masking tape underneath says “Hold until the buses go by.”
+
+=== PARISH_CIRCLE ===
+NAME: Thursday Sign-in
+
+There's a column for your name and a much wider one for what you heard on the way here.
+
+=== PARISH_BOOK ===
+NAME: Hymnal 12
+
+A grocery list marks the last hymn. Milk, matches, nine folding chairs. Someone underlined chairs twice.
+
+=== PARISH_TAPER ===
+NAME: Offering Candle
+
+The wicks all lean toward the open door. One little flame leans back.
+
+=== HALL_MINUTES ===
+NAME: Meeting Minutes
+
+“Public comment began at 7:06.” Six pages later, in a different pen, “Public comment continues.”
+
+=== HALL_PETITION ===
+NAME: Folded Petition
+
+The first ten signatures are in tidy blue ink. After that, people signed with whatever they had in their pockets. One smells like eyeliner.
+
+=== HALL_GAVEL ===
+NAME: Wooden Gavel
+
+There's a felt pad here for quiet votes. Judging by the dents in the desk, nobody uses it.
+
+=== HALL_MAP ===
+NAME: Zoning Overlay
+
+Lift the clear sheet and the parking lot becomes a row of little houses again.
+
+=== HOUSE_VHS ===
+NAME: Plaza Summer '98
+
+The label used to say CHRISTMAS. For a second between the fireworks and the parking lot, there's a tree lit up in June's living room.
+
+=== HOUSE_CAMERA ===
+NAME: Camcorder
+
+The red light comes on when you look away. June taped a square of cardboard over the date so every summer can be the same one.
+
+=== HOUSE_PLATE ===
+NAME: Birthday Slice
+
+A corner piece with a whole frosting rose. The paper plate bends under the weight of it.
+
+=== HOUSE_MANTEL ===
+NAME: Family Portrait
+
+Everybody's looking at a different camera. In the glass you can just make out the person holding this one.
+
+=== HOUSE_PATCH ===
+NAME: Quilt Square
+
+A square cut from an old carnival shirt. The tiny embroidered Zipper still has all its cars.
+
+=== WARD_PAGER ===
+NAME: Nurse's Pager
+
+The last message is just a string of 8s. Mel has penciled the rhythm on the back of a bandage wrapper.
+
+=== WARD_CAN ===
+NAME: Stuck Soda
+
+A ginger ale rests against the glass. Two more have been sent down to rescue it.
+
+=== WARD_TAPE ===
+NAME: Bedside Cassette
+
+“Night mix, no alarms.” Under the hiss you can hear Mel humming along to the monitors.
+
+=== WARD_BOUQUET ===
+NAME: Visiting Hours
+
+The card says “See you tomorrow.” There are seven dates on the back, each in a different hand.
+
+=== YARD_LANTERN ===
+NAME: Caretaker's Lantern
+
+The glass has gone smoky on the inside. In one clear spot there's a thumbprint much smaller than Mo's.
+
+=== YARD_FLOWERS ===
+NAME: Paper Flowers
+
+Folded from last week's concert listings. The rain has made all the bands run together.
+
+=== YARD_BENCH ===
+NAME: Pocket Radio
+
+The dial is set between stations. Mo taped a note over the knob. “Leave it here. They like this part.”
+
+=== YARD_RUBBING ===
+NAME: Charcoal Rubbing
+
+You can read the names better on paper. There's one more line than there is room for on the stone.
+
+=== HEM_NOTICE ===
+NAME: Certified Letter
+
+Priya used the back of the lease notice to sketch a jacket with enormous pockets. Each pocket could hold a whole letter like this.
+
+=== HEM_PATCH ===
+NAME: Half-sewn Patch
+
+A little silver moth stitched over a cigarette burn. The thread is still attached to the machine.
+
+=== HEM_TEE ===
+NAME: Reunion Shirt
+
+The tour dates on the back are all Wednesdays. Every show was in the same basement.
+
+=== CLEAN_TICKET ===
+NAME: Claim Check 001
+
+The number has rolled over so many times that three people have a claim to the same velvet tuxedo.
+
+=== CLEAN_SHIRT ===
+NAME: Staff Uniform
+
+A spotless shirt with MR. CLEAN stitched over the pocket. The tag says he dropped it off six months ago.
+
+=== VIOLET_RIBBON ===
+NAME: Florist's Ribbon
+
+Elli curled the loose end with a pair of scissors. It springs back into a perfect treble clef.
+
+=== VIOLET_FAN ===
+NAME: Cooler Fan
+
+A microphone is taped to the grille. Every time the compressor kicks in, a little red needle jumps.
+
+=== VIOLET_ORDER ===
+NAME: Standing Order
+
+One bunch of violets for the hospital, every morning. The delivery person is asked to stay for a cup of tea.

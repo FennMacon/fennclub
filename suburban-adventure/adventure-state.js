@@ -14,7 +14,7 @@ const fresh = () => ({
     visited: { suburban: [], city: [] }, discoveries: [], businesses: [], conversations: [],
     story: { started: false, contributions: [], completed: false, setlist: [] },
     mystery: { solved: false }, souvenirs: [],
-    settings: { brightness: 1, textScale: 1, sensitivity: 1, developerMode: false, ambience: true }, checkpoint: null
+    settings: { brightness: 1, textScale: 1, sensitivity: 1, developerMode: false, ambience: true, graphicsQuality: 'auto' }, checkpoint: null
 });
 const unique = (values, convert, key, limit) => {
     if (!Array.isArray(values)) return [];
@@ -96,6 +96,7 @@ export const validateAdventureState = value => {
     result.settings.sensitivity = bounded(value.settings?.sensitivity, .5, 2, 1);
     result.settings.developerMode = value.settings?.developerMode === true;
     result.settings.ambience = typeof value.settings?.ambience === 'boolean' ? value.settings.ambience : true;
+    if (['auto','low','high'].includes(value.settings?.graphicsQuality)) result.settings.graphicsQuality = value.settings.graphicsQuality;
     result.checkpoint = validateCheckpoint(value.checkpoint);
     return result;
 };
@@ -144,7 +145,7 @@ export const completeShow = setlist => Array.isArray(setlist) && update(next => 
 export const solveMystery = () => update(next => { next.mystery.solved = true; });
 export const earnSouvenir = (id, name) => update(next => { next.souvenirs.push({ id, name }); });
 export const setAdventureSettings = patch => update(next => {
-    for (const key of ['brightness', 'textScale', 'sensitivity', 'developerMode', 'ambience']) if (patch && Object.hasOwn(patch, key)) next.settings[key] = patch[key];
+    for (const key of ['brightness', 'textScale', 'sensitivity', 'developerMode', 'ambience', 'graphicsQuality']) if (patch && Object.hasOwn(patch, key)) next.settings[key] = patch[key];
 });
 export const saveCheckpoint = checkpoint => {
     const valid = validateCheckpoint(checkpoint);

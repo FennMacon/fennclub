@@ -6,10 +6,10 @@ Changes are loaded when the game runs (no rebuild needed).
 
 DIALOGUE (content/dialogue/)
 ----------------------------
-Each NPC has a .txt file (e.g. Maya.txt, Jake.txt).
+Suburban neighbors have individual or paired files. Allston.txt groups the nine city encounters by district.
 Scenes are marked with: === SCENE_NAME ===
 Use UNLOCKS: Song title to award a song when this conversation finishes.
-Scene headers must match scene keys in scenes.js; these are locations, not conversation stages.
+Use scene keys or city district keys from scenes.js for locations.
 Format: Speaker: Their line of dialogue
 
 Example:
@@ -27,7 +27,7 @@ Each file groups related descriptions (e.g. grumby.txt, donut.txt).
 Each entry: === ID ===
 Then: NAME: Display name
 Optional: ITEM: Item the player gets from this object
-Then write paragraphs. Each paragraph = one random flavor variant shown when the player inspects the object.
+Then write paragraphs. Separate paragraphs with blank lines. Activities can show several paragraphs together.
 
 Example:
   === GRUMBY_SHELF ===
@@ -40,16 +40,29 @@ Example:
 
 See content/IDS.md for a list of all IDs and where they appear.
 
-STORY-SPECIFIC TEXT (outside this folder)
----------------------------------------
-adventure-story.js: the Allston neighbors and story-aware conversations,
-including Maya, Rex and Theo. These can override the ordinary .txt dialogue
-depending on location and story progress. If editing a .txt line does not
-change that conversation, check getStoryDialogue in this file.
+STORY AND REPEAT VISITS
+-----------------------
+Edit the opening conversation and UNLOCKS line together. The same title goes
+to both the music player and the compilation. Keep Plaza Finale reserved
+for the show. Use {song} for the current title and {count} for the number
+of contributions. Maya.txt contains a complete example.
 
-story-activities.js: woodland clues, mansion piano, compilation performance,
-ring-toss instructions and journal descriptions awarded by those activities.
-These files are JavaScript: change quoted text carefully and preserve syntax.
+Optional headings go on their own lines inside a scene. Follow each with
+one or more Speaker lines. The first visit uses the unmarked lines.
+
+[REPEAT]       Returning during the day, or any time without a night block
+[NIGHT]        Returning between sunset and sunrise
+[AFTER]        Returning after the show
+[AFTER_FIRST]  First meeting after the show, still awards the song
+[SOLVED]       Returning after solving the mansion puzzle
+
+Solved and after-show replies take priority over time of day. If a neighbor
+doesn't have a repeat block, adventure-story.js supplies a short reply.
+Use a fresh browser profile to check a first visit without losing your save.
+
+Edit the radio and subway clues in flavor/signals.txt. Their answers and
+souvenirs live in world/side-stories.js. The mansion clues, piano, ring toss
+and stage performance live in story-activities.js.
 
 EDITING TIPS
 ------------
@@ -60,5 +73,7 @@ and flavor paragraphs can be edited freely. Existing .txt files need only a
 page reload; use a hard refresh if the browser shows cached text.
 
 Adding a new .txt file also requires registering it in content-loader.js.
-After JavaScript edits, run npm run check to refresh runtime versions.
+Before publishing, run npm run check to refresh the generated network-failure
+copy in content/dialogue-fallback.js and the versioned imports. Never edit
+the generated copy directly.
 Run npm test to check content parsing and the dialogue location references.

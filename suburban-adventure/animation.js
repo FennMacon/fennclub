@@ -12,6 +12,7 @@ export let time = 0;
 let lastTime = null;
 let frameScale = 1;
 let dayTime = DAY_LENGTH * INITIAL_DAY_PROGRESS;
+export const getDayProgress = () => (dayTime % DAY_LENGTH) / DAY_LENGTH;
 
 // Get average frequency (simplified - no audio)
 const getAverageFrequency = (start, end) => {
@@ -41,7 +42,7 @@ export const animateNeonSigns = (streetElements) => {
     }
     
     // Animate street lamp lights
-    if (streetElements.streetLamps) {
+    if (streetElements.streetLamps && !streetElements.updateSuburbanEffects) {
         streetElements.streetLamps.forEach((lamp, index) => {
             const lightMesh = lamp.children[4];
             const pointLight = lamp.children[5];
@@ -640,7 +641,7 @@ export const createAnimationLoop = (
         lastTime = currentTime;
         time += deltaTime * 6;
         dayTime += deltaTime;
-        const dayProgress = (dayTime % DAY_LENGTH) / DAY_LENGTH;
+        const dayProgress = getDayProgress();
         
         // Update camera and controls
         updateCameraPosition(deltaTime);
@@ -694,6 +695,7 @@ export const createAnimationLoop = (
         animateCampsiteGlow(streetElements);
         animateCoffeeSteam(scene, deltaTime);
         updateZoneFog(scene, camera, streetElements, typeof isInterior === 'function' ? isInterior() : isInterior, dayProgress);
+        streetElements.updateSuburbanEffects?.(camera, scene.userData.atmosphere, time / 6, renderTarget.width < window.innerWidth * .9);
         updateNightSky(scene, time, dayProgress);
         updateSkybox(scene, time, dayProgress);
         animateClouds(streetElements, camera, scene);

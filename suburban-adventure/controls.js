@@ -6,7 +6,6 @@ import { getPhoneOpenState } from './phone-ui.js';
 import { hasActiveConversation } from './dialogue.js';
 // controls.js - Desktop input only (keyboard, mouse)
 // Mobile touch/joystick logic lives in mobile-controls.js
-import * as THREE from 'three';
 import { getMobileMovement, getMobileLook, getMobileSprint } from './mobile-controls.js';
 
 let playerSettings=getAdventureState().settings;
@@ -35,15 +34,13 @@ export let isPointerLocked = false;  // Always false; kept for compatibility
 // Mobile detection (used by main.js to branch desktop vs mobile init)
 export let isMobile = navigator.maxTouchPoints > 0 && window.matchMedia('(any-pointer: coarse)').matches;
 
-// Initialize controls (desktop: keyboard + mouse; mobile: no-op, mobile-controls.js handles touch)
+// Initialize controls (keyboard and mouse coexist with the touch overlay)
 export const initializeControls = (camera, canvas, shouldRotate180) => {
     if (shouldRotate180) {
         yaw = Math.PI;
     }
     setupKeyboardControls();
-    if (!isMobile) {
-        setupMouseControls(canvas);
-    }
+    setupMouseControls(canvas);
 };
 
 // Keyboard controls
@@ -124,53 +121,33 @@ const applyCollisionAndBounds = (camera, PLAZA_CONFIG, streetElements, previousP
     }
 };
 
-// Update camera - desktop path (keyboard only; mouse updates yaw/pitch in mousemove)
-export const updateCameraPositionDesktop = (camera, PLAZA_CONFIG = null, streetElements = null, deltaTime = 1 / 60) => {
+// Touch capability controls the overlay. Physical keys and a mouse still work on hybrids.
+const updateMovement = (camera, config, elements, deltaTime, touch) => {
+    const move = touch ? getMobileMovement() : null;
+    const look = touch ? getMobileLook() : null;
+    const speed = moveSpeed * 60 * deltaTime * (keyboard.shift || (touch && getMobileSprint()) ? sprintMultiplier : 1);
+    const x = Number(keyboard.d || keyboard.right) - Number(keyboard.a || keyboard.left) + (move?.x || 0);
+    const z = Number(keyboard.s || keyboard.down) - Number(keyboard.w || keyboard.up) + (move?.y || 0);
+    const step = speed / Math.max(1, Math.hypot(x,z));
     const previousPosition = { x: camera.position.x, z: camera.position.z };
-    const speed = moveSpeed * 60 * deltaTime * (keyboard.shift ? sprintMultiplier : 1);
-    const forward = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).normalize();
-    const right = new THREE.Vector3(Math.sin(yaw + Math.PI / 2), 0, Math.cos(yaw + Math.PI / 2)).normalize();
-
-    const x = Number(keyboard.d || keyboard.right) - Number(keyboard.a || keyboard.left);
-    const z = Number(keyboard.s || keyboard.down) - Number(keyboard.w || keyboard.up);
-    const length = Math.max(1, Math.hypot(x, z));
-    camera.position.addScaledVector(forward, z * speed / length);
-    camera.position.addScaledVector(right, x * speed / length);
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    camera.position.x += (z*sin + x*cos)*step;
+    camera.position.z += (z*cos - x*sin)*step;
     if (keyboard.q) camera.position.y -= speed;
     if (keyboard.e) camera.position.y += speed;
-
-    camera.rotation.order = 'YXZ';
-    camera.rotation.y = yaw;
-    camera.rotation.x = pitch;
-    applyCollisionAndBounds(camera, PLAZA_CONFIG, streetElements, previousPosition);
+    if (look) {
+        const sensitivity = 1.2 * deltaTime * playerSettings.sensitivity;
+        yaw -= look.x * sensitivity;
+        pitch = Math.max(-maxPitch, Math.min(maxPitch, pitch - look.y * sensitivity));
+    }
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    applyCollisionAndBounds(camera, config, elements, previousPosition);
 };
 
-// Update camera - mobile path (touch joysticks)
-export const updateCameraPositionMobile = (camera, PLAZA_CONFIG = null, streetElements = null, deltaTime = 1 / 60) => {
-    const previousPosition = { x: camera.position.x, z: camera.position.z };
-    const speed = moveSpeed * 60 * deltaTime * (getMobileSprint() ? sprintMultiplier : 1);
-    const forward = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).normalize();
-    const right = new THREE.Vector3(Math.sin(yaw + Math.PI / 2), 0, Math.cos(yaw + Math.PI / 2)).normalize();
-
-    const move = getMobileMovement();
-    const look = getMobileLook();
-
-    // Push up (screen Y decreases) => move.y negative => we want forward movement.
-    // Desktop W uses addScaledVector(forward, -speed), so forward dir = -forward vector.
-    // move.y negative (push up) => use positive coefficient for -forward => move.y * speed.
-    camera.position.addScaledVector(forward, move.y * speed);
-    camera.position.addScaledVector(right, move.x * speed);
-
-    const lookSensitivity = 1.2 * deltaTime * playerSettings.sensitivity;
-    yaw -= look.x * lookSensitivity;
-    pitch -= look.y * lookSensitivity;
-    pitch = Math.max(-maxPitch, Math.min(maxPitch, pitch));
-
-    camera.rotation.order = 'YXZ';
-    camera.rotation.y = yaw;
-    camera.rotation.x = pitch;
-    applyCollisionAndBounds(camera, PLAZA_CONFIG, streetElements, previousPosition);
-};
+export const updateCameraPositionDesktop = (camera, config, elements, deltaTime = 1/60) =>
+    updateMovement(camera, config, elements, deltaTime, false);
+export const updateCameraPositionMobile = (camera, config, elements, deltaTime = 1/60) =>
+    updateMovement(camera, config, elements, deltaTime, true);
 
 // Unified entry - branches based on isMobile
 export const updateCameraPosition = (camera, PLAZA_CONFIG = null, streetElements = null, deltaTime = 1 / 60) => {

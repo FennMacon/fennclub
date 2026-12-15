@@ -1,0 +1,19 @@
+=== SHORE_RADIO ===
+NAME: The batteryless radio
+A voice comes through the speaker. “Count the lights on the water. Two short flashes. One long. Two short.” The battery compartment is full of sand.
+
+A strip of tape reads “Return signal at the campsite, beside the trail to the fire.”
+
+=== CAMP_RADIO ===
+NAME: Camp field transmitter
+The call button is worn smooth. Someone scratched a message into the case. “Copy the five flashes from the radio by the water. Follow the path across the road.”
+
+=== CITY_CLOCK ===
+NAME: The backward clock
+The minute hand runs backward. Beneath the face a punched ticket is stuck in the slot. “Last train out of Allston. Platform 8, then 3, then 1.”
+
+The back reads “Collect at the brass ticket machine beside the suburban subway entrance.”
+
+=== RIVER_MACHINE ===
+NAME: Riverbank ticket machine
+“Enter the three platforms in departure order.” There's no timetable, just a little etching of a backward clock beside the T in Allston.

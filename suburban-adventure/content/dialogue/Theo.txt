@@ -1,6 +1,10 @@
 === CUMBYS_INTERIOR ===
-UNLOCKS: Plaza Finale
-
-Theo: Listen—Slush Puppie machines make the perfect pad if you loop them right.
-Player: You're still assembling that farewell mix?
-Theo: Yeah. We need one track per interior. Meet by the karaoke stage after close and claim a verse.
+Theo: Listen. The Slush Puppie machine makes the perfect pad if you loop it right.
+Theo: Leah has a track for the compilation. Bring any three contributions to the karaoke stage. We'll make the finale together.
+[REPEAT]
+Theo: Leah's got ninety days of shop noise on tape. My favorite part's the ice machine.
+[NIGHT]
+Theo: The freezer hum drops a whole step after midnight. I've been waiting all shift to prove it.
+[AFTER]
+Theo: The Slush Puppie solo brought the house down. I knew it had range.
+Theo: Your finale's on the phone. Keep the tape running.

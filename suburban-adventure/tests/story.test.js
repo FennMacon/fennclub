@@ -75,3 +75,16 @@ test('ring timing offers repeating hit windows and rejects invalid throws', () =
     assert.equal(scoreRingThrow(NaN), 0);
     assert.equal(scoreRingThrow(Infinity), 0);
 });
+
+test('editable dialogue uses the same recording for the phone and show across clock and story variants', () => {
+    resetAdventureProgress();
+    const first = getStoryDialogue('Maya','PLAZA',.5);
+    assert.ok(first.dialogue.some(line=>line.text.includes(first.unlocks)));
+    onConversationComplete('Maya','PLAZA',first.unlocks);
+    assert.equal(getAdventureState().story.contributions[0].id, first.unlocks);
+    const night = getStoryDialogue('Maya','PLAZA',.91);
+    assert.notDeepEqual(night.dialogue, getStoryDialogue('Maya','PLAZA',.5).dialogue);
+    assert.equal(night.unlocks, null);
+    completeShow([first.unlocks,'B','C']);
+    assert.match(getStoryDialogue('Maya','PLAZA',.91).dialogue[0].text,/singing/);
+});

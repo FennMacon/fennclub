@@ -1,3 +1,6 @@
+import { getAreaInfo } from './world/navigation.js';
+import { POND_CENTER } from './world/pond-layout.js';
+import { SCENE_CONFIGS } from './scenes.js';
 import { CARNIVAL_CONFIG } from './world/config.js';
 import { SUBWAY_POSITIONS, UNIFIED_MAP_ZONE_OFFSETS } from './scenes.js';
 
@@ -30,10 +33,10 @@ function makeVoice(kind) {
     const pan = context.createStereoPanner?.();
     gain.connect(pan || master); if (pan) pan.connect(master);
     let source;
-    if (kind === 'pond') {
+    if (kind === 'pond' || kind === 'neighborhood') {
         source = context.createBufferSource();
         const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate), data = buffer.getChannelData(0);
-        let seed = 431;
+        let seed = kind === 'pond' ? 431 : 615;
         for (let i = 0; i < data.length; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; data[i] = seed / 2147483648 - 1; }
         source.buffer = buffer; source.loop = true;
         const filter = context.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 600; filter.Q.value = .5;
@@ -55,7 +58,7 @@ export async function beginLandmarkAudio() {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             if (!AudioContext) return false;
             context = new AudioContext(); master = context.createGain(); master.gain.value = 0; master.connect(context.destination);
-            voices = ['carnival', 'subway', 'pond'].map(makeVoice); lastUpdate = -Infinity;
+            voices = ['carnival', 'subway', 'pond', 'neighborhood'].map(makeVoice); lastUpdate = -Infinity;
         }
         return await resumeContext();
     } catch { disposeLandmarkAudio(); return false; }
@@ -65,6 +68,19 @@ export function suspendLandmarkAudio() {
     if (!context) return;
     muted = true; if (master) master.gain.value = 0;
     if (context.state === 'running') void context.suspend().catch(() => {});
+}
+
+// A single filtered noise bed crossfades between slow river swells,
+// treetop gusts and intermittent traffic. Existing landmarks stay directional.
+export function soundscape(key, time) {
+    const swell = rate => .5 + .5 * Math.sin(rate * time);
+    if (['ZONE_NW','ZONE_W','ZONE_SW'].includes(key)) return { frequency: 480 + 230*swell(.57), gain: .037, pan: -.22 };
+    if (['FOREST_SUBURBAN','ZONE_SE','POND','CITY_SW'].includes(key))
+        return { frequency: 950 + 650*swell(.72), gain: .009 + .01*swell(.94), pan: .25*Math.sin(.32*time) };
+    if (key === 'ZONE_NE') return { frequency: 240 + 80*swell(.27), gain: .032, pan: .3*Math.sin(.23*time) };
+    const traffic = key.startsWith('CITY_') ? 1 : .55;
+    const passing = swell(.93 * traffic) ** 4;
+    return { frequency: 160 + 300*passing, gain: traffic*(.022 + .044*passing), pan: -.7*Math.cos(.93*time*traffic) };
 }
 
 export function updateLandmarkAudio(camera, map, enabled = true) {
@@ -77,9 +93,16 @@ export function updateLandmarkAudio(camera, map, enabled = true) {
     const positions = {
         carnival: { position: CARNIVAL_CONFIG, radius: 175, volume: .018 },
         subway: { position: SUBWAY_POSITIONS[map], radius: 100, volume: .024 },
-        pond: { position: { x: UNIFIED_MAP_ZONE_OFFSETS.POND.x, z: UNIFIED_MAP_ZONE_OFFSETS.POND.z - 50 }, radius: 115, volume: .025 }
+        pond: { position: { x: UNIFIED_MAP_ZONE_OFFSETS.POND.x, z: UNIFIED_MAP_ZONE_OFFSETS.POND.z + SCENE_CONFIGS.POND.FRONT_SHOPS_Z + POND_CENTER.z }, radius: 115, volume: .025 }
     };
     for (const voice of voices) {
+        if (voice.kind === 'neighborhood') {
+            const bed = soundscape(getAreaInfo(map, camera.position).key, time);
+            setTarget(voice.filter.frequency, bed.frequency, .45);
+            setTarget(voice.gain.gain, bed.gain, .45);
+            if (voice.pan) setTarget(voice.pan.pan, bed.pan, .45);
+            continue;
+        }
         const spec = positions[voice.kind], mix = landmarkMix(camera.position, spec.position, camera.rotation?.y || 0, spec.radius);
         let envelope = 1;
         if (voice.kind === 'carnival') {

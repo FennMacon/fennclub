@@ -1293,6 +1293,7 @@ export const createZoneScene = (scene, zoneConfig, zoneOffset, zoneKey) => {
         const glass = new THREE.Mesh(glassGeometry, glassMaterial);
         
         windowGroup.add(frame);
+        glass.userData.windowPane = true;
         windowGroup.add(glass);
         windowGroup.position.set(x, y, z);
         
@@ -1847,6 +1848,7 @@ export const createZoneScene = (scene, zoneConfig, zoneOffset, zoneKey) => {
                 const frameMaterial = createWireframeMaterial(windowColor);
                 frameMaterial.side = THREE.DoubleSide;
                 const frame = new THREE.Mesh(frameGeometry, frameMaterial);
+                frame.userData.windowPane = true;
                 frame.position.set(windowX, windowY, 0.05);
                 frontWallGroup.add(frame);
                 
@@ -2374,7 +2376,9 @@ export const createZoneScene = (scene, zoneConfig, zoneOffset, zoneKey) => {
         const lightMaterial = createWireframeMaterial(0xFF8C00); // Orange sodium vapor color
         const light = new THREE.Mesh(lightGeometry, lightMaterial);
         light.position.set(2.0, 7.3, 0); // Slightly below the housing
+        light.name = "StreetBulb";
         lampGroup.add(light);
+        lampGroup.userData.streetLamp = true;
         
         // Add a point light for actual illumination
         const pointLight = new THREE.PointLight(0xFF8C00, 0.8, 10);

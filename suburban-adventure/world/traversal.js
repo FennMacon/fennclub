@@ -7,6 +7,7 @@ export function resolveExteriorMovement(previous,desired,rects=[]) {
     let x=Math.max(-WORLD_LIMIT,Math.min(WORLD_LIMIT,previous.x));
     let z=Math.max(-WORLD_LIMIT,Math.min(WORLD_LIMIT,previous.z));
     const end={x:Math.max(-WORLD_LIMIT,Math.min(WORLD_LIMIT,desired.x)),z:Math.max(-WORLD_LIMIT,Math.min(WORLD_LIMIT,desired.z))};
+    if (x===end.x && z===end.z) return end;
     const steps=Math.max(1,Math.ceil(Math.hypot(end.x-x,end.z-z)/.25));
     const dx=(end.x-x)/steps,dz=(end.z-z)/steps;
     // Existing developer teleports and old saves may begin inside a facade. Allow escape.

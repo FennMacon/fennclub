@@ -1,3 +1,4 @@
+import {cityVenueFor} from './city-venues.js';
 import {createStoreNamer} from './store-names.js';
 import {CITY_ZONE_SHOPS,PLAZA_SHOPS} from './config.js';
 
@@ -46,11 +47,13 @@ export const createCityPlan = () => {
         const lot={id:'lot-'+id,x,z,width:19,depth:17,height:10+(id%4)*2.5,facing,
             district:district.key,style:district.kind,retail:!['porches','park'].includes(district.kind)||id%5===0};
         if(Math.abs(z)+lot.depth/2>497||!cityRoadClear(lot)||cityReserved(lot)||lots.some(other=>overlaps(lot,other,3)))continue;
-        lot.name=lot.retail?nameStore(district.shops[id%district.shops.length]):'Triple Decker '+(id+1);
+        const business=district.shops[id%district.shops.length];
+        lot.venue=lot.retail?cityVenueFor(business):'apartment';
+        lot.name=lot.retail?nameStore(business):'Triple Decker '+(id+1);
         lot.enterable=lot.retail?id%3===0:id%11===0;
         lots.push(lot);
     }
-    for(const site of CITY_SPECIAL_SITES)lots.push({...site,district:cityDistrictAt(site.x,site.z).key,retail:true,enterable:true});
+    for(const site of CITY_SPECIAL_SITES)lots.push({...site,venue:cityVenueFor(site.name),district:cityDistrictAt(site.x,site.z).key,retail:true,enterable:true});
     return {districts:CITY_DISTRICTS,roads:CITY_LOCAL_ROADS,lots};
 };
 
@@ -72,3 +75,11 @@ export const storeSignStyle=name=>{
     if(/tattoo|smoke|dive/.test(key))return 'bolt';
     return 'constellation';
 };
+
+// Older checkpoints used a district-wide scene key. The stored name still
+// identifies the exact shop even when it now has a dedicated interior.
+let venueByStore;
+export function savedCityVenue(name) {
+    venueByStore ??= new Map(createCityPlan().lots.filter(lot=>lot.enterable).map(lot=>[lot.name,lot.venue]));
+    return venueByStore.get(name);
+}

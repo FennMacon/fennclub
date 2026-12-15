@@ -62,7 +62,7 @@ export const createCityDistricts = scene => {
     for(let index=0;index<plan.lots.length;index++) {
         const lot=plan.lots[index],{x,z,width:w,depth:d,facing:f}=lot;
         const h=lot.style==='porches'?10.5+(index%2)*.8:lot.height;
-        const housing=lot.style==='porches'||(!lot.retail&&lot.style==='park');
+        const housing=!lot.retail;
         const wall=housing?palette[index%palette.length]:[0x765b50,0x846c59,0x62584e][index%3];
         add(x,h/2,z,w,h,d,wall);
         add(x,h+.25,z,w+.8,.5,d+.8,0x3c4441);
@@ -99,7 +99,7 @@ export const createCityDistricts = scene => {
         }
         add(x,.9,front+.02*f,1.8,1.8,.23,0x554c3b);
         if(lot.enterable) {
-            const style=housing?'groton_colonial':lot.style==='music'?'record_store':lot.style==='food'?'pho':lot.style==='nightlife'?'arcade_bar':lot.style==='station'?'bodega':'shop';
+            const style=lot.venue;
             const portal={style,name:lot.name,zoneKey:'CITY_PLAZA',position:new THREE.Vector3(x,2,front+f*1.2),returnPosition:new THREE.Vector3(x,2,front+f*5),returnYaw:f>0?Math.PI:0};
             portals.push(portal);entranceCue(portal,front+f*.2,f);
         }
